@@ -71,39 +71,28 @@ const { href, variant = "primary", size = "md", arrow = variant === "primary" } 
     }
   }
 
-  /* Primary: solid ink with a soft top highlight and a lifted shadow. */
+  /* Flat: tone and a hairline only, no shadows or glow. */
   .primary {
     background: var(--primary-bg);
     color: var(--primary-fg);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--primary-fg) 18%, transparent),
-      0 1px 2px rgb(0 0 0 / 14%),
-      0 8px 20px -10px color-mix(in srgb, var(--primary-bg) 70%, transparent);
   }
   .primary .tile {
     background: color-mix(in srgb, var(--primary-fg) 12%, transparent);
   }
   .primary:hover {
     background: var(--primary-hover);
-    transform: translateY(-1px);
   }
 
-  /* Secondary: a raised card. */
   .secondary {
     background: var(--surface);
     color: var(--text);
-    box-shadow:
-      inset 0 0 0 1px var(--line-strong),
-      0 1px 2px rgb(0 0 0 / 5%);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
   }
   .secondary .tile {
     background: var(--panel);
   }
   .secondary:hover {
-    box-shadow:
-      inset 0 0 0 1px var(--text-3),
-      0 6px 16px -10px rgb(0 0 0 / 25%);
-    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px var(--text-3);
   }
 
   .quiet {
@@ -114,7 +103,7 @@ const { href, variant = "primary", size = "md", arrow = variant === "primary" } 
     background: color-mix(in srgb, var(--text) 6%, transparent);
   }
   .btn:active {
-    transform: translateY(0);
+    transform: translateY(1px);
   }
   @media (prefers-reduced-motion: reduce) {
     .btn,

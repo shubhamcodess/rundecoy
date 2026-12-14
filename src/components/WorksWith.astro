@@ -1,53 +1,87 @@
 ---
-const clients = ["Claude Code", "Cursor", "VS Code", "Windsurf", "OpenAI Agents SDK", "Any MCP client"];
+// A quiet proof strip under the hero: facts, then one line on compatibility.
+const facts = [
+  ["3 ms", "p99 added per call, measured on the gateway"],
+  ["0", "bytes sent to us. Self-hosted, no telemetry"],
+  ["1", "command to install on your own server"],
+  ["Any", "MCP server or HTTP API, behind one endpoint"],
+];
+const agents = ["Claude Code", "Cursor", "VS Code", "Windsurf", "OpenAI Agents SDK"];
 ---
 
-<section class="container works reveal" aria-label="Works with">
-  <ul>{clients.map((c) => <li class="card">{c}</li>)}</ul>
-  <p>Works with the agents your team already runs.</p>
+<section class="container works reveal" aria-label="At a glance">
+  <dl>
+    {
+      facts.map(([n, label]) => (
+        <div>
+          <dt>{n}</dt>
+          <dd>{label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p>
+    Works with any MCP-compatible agent: {agents.map((a, i) => <><span>{a}</span>{i < agents.length - 1 ? ", " : ""}</>)} and your own.
+  </p>
 </section>
 
 <style>
   .works {
-    padding-top: clamp(32px, 5vw, 64px);
+    padding-top: clamp(56px, 8vw, 104px);
   }
-  ul {
+  dl {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
-    padding: 0;
-    list-style: none;
+    border-top: 1px solid var(--line);
   }
-  li {
-    display: grid;
-    place-items: center;
-    height: 84px;
-    padding: 0 12px;
+  dl > div {
+    padding: 28px 28px 4px 0;
+  }
+  dl > div + div {
+    padding-left: 28px;
+    border-left: 1px solid var(--line);
+  }
+  dt {
+    font-size: clamp(32px, 3.6vw, 44px);
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  dd {
+    max-width: 24ch;
+    margin: 12px 0 0;
     color: var(--text-2);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    text-align: center;
+    font-size: 14.5px;
+    line-height: 1.5;
   }
   p {
-    margin: 16px 0 0;
+    margin: 40px 0 0;
     color: var(--text-3);
-    font-size: 13px;
-    text-align: center;
+    font-size: 14px;
+  }
+  p span {
+    color: var(--text-2);
   }
   @media (max-width: 900px) {
-    ul {
-      grid-template-columns: repeat(3, 1fr);
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    dl > div:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    dl > div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
     }
   }
-  @media (max-width: 520px) {
-    ul {
-      grid-template-columns: repeat(2, 1fr);
+  @media (max-width: 480px) {
+    dl > div,
+    dl > div + div {
+      padding: 22px 14px 0 0;
     }
-    li {
-      height: 64px;
-      font-size: 14px;
+    dl > div:nth-child(even) {
+      padding-left: 14px;
     }
   }
 </style>
