@@ -64,15 +64,10 @@ Overview.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    agent[AI agents] -- MCP --> core[Decoy gateway]
-    core -- live calls --> tools[MCP servers / HTTP APIs]
-    core -- twin calls --> twin[Compiled twins]
-    core --- db[(Postgres)]
-    core -- jobs --> worker[AI worker]
-    people[People] -- console, Slack, email --> core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/how-it-works-dark.png">
+  <img src=".github/assets/how-it-works-light.png" alt="Agents and people connect to the gateway, which identifies the agent, checks policy, asks a person if needed, routes to live tools or twins, and records the call" width="100%">
+</picture>
 
 The gateway is written in Rust and adds a few milliseconds per call; no model runs on the request path.
 Twins are built by the AI worker from recorded calls, with any model you configure (a local Ollama by default).
