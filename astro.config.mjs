@@ -23,6 +23,8 @@ function guideLinks() {
 }
 
 export default defineConfig({
+  // The public address; sitemap, canonical links and llms.txt use it. Set SITE_URL when deploying.
+  site: process.env.SITE_URL ?? "http://localhost:4321",
   base,
   server: { port: 4321 },
   devToolbar: { enabled: false },

@@ -7,34 +7,30 @@ summary: Run Decoy locally with Docker Compose, sign in, connect a first agent a
 
 # Quickstart
 
-This runs the self-hosted trial setup from the repository's `compose.yaml`: Postgres plus two
-core server replicas sharing it. It is a trial setup, not a production deployment — see
-[Self-hosted overview](self-hosted-overview.md) for what a real deployment needs.
+This installs Decoy on one machine with Docker: Postgres, the core, the AI worker and HTTPS. The
+same command is the production install; see [Self-hosted overview](self-hosted-overview.md) for
+what else a real deployment needs.
 
 ## 1. Prerequisites
 
-- Docker and Docker Compose.
-- `openssl` (to generate the master key and operator token).
+- Docker with Docker Compose v2.
 
 ## 2. Start Decoy
 
-From the repository root:
-
 ```bash
-openssl rand -base64 32 > master.key        # once; encrypts stored secrets, back it up
-export OPERATOR_TOKEN=$(openssl rand -hex 32) # keep it: it is your sign-in
-docker compose up --build -d
+curl -fsSL <install-url> | sh
 ```
 
-`master.key` must hold the generated key — an empty file breaks stored secrets. Back up
-`master.key` separately from the database: losing it loses every secret Decoy has stored. See
+It creates `./decoy`, generates the sign-in token and the master key once (`.env`,
+`master.key`), starts everything and prints the address and token. Back up `master.key`
+separately from the database: losing it loses every secret Decoy has stored. See
+[Docker Compose](docker-compose.md) and
 [Secrets and master-key rotation](secrets-and-master-key-rotation.md).
 
 ## 3. Sign in
 
-Open <http://localhost:7410> and sign in with the value of `$OPERATOR_TOKEN`. The token itself is
-never written to disk or logged by the console; keep your own copy somewhere safe (for example a
-password manager).
+Open <https://localhost> and sign in with the token the install printed. The token is kept in
+`decoy/.env` (readable only by you) and never logged; keep a copy in a password manager too.
 
 If you are running a build straight from source instead of Compose, see
 [Running locally for contributors](local-setup.md).

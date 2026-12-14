@@ -8,9 +8,29 @@ import GetStarted from "../components/GetStarted.astro";
 import Pricing from "../components/Pricing.astro";
 import Faq from "../components/Faq.astro";
 import Cta from "../components/Cta.astro";
+import { brand } from "../brand";
+import { faqs } from "../faqs";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: brand.name,
+    description: brand.tagline,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Linux, macOS, Docker",
+    url: Astro.site?.href,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free for individuals and small teams" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
 ---
 
-<Base>
+<Base jsonLd={jsonLd}>
   <Hero />
   <WorksWith />
   <Pillars />

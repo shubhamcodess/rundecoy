@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 const cols = [
   { title: "Product", links: [["Overview", `${base}#product`], ["Twins", `${base}#twins`], ["Security", `${base}#security`], ["Pricing", `${base}#pricing`]] },
   { title: "Get started", links: [["Install", `${base}docs/install`], ["Docs", `${base}docs`], ["Book a demo", `${base}demo`]] },
-  { title: "Company", links: [["Contact", `${base}demo`], ["Privacy", `${base}#privacy`], ["Terms", `${base}#terms`]] },
+  { title: "Company", links: [["Contact", `${base}demo`], ["Security", `${base}security`], ["Privacy", `${base}privacy`], ["Terms", `${base}terms`]] },
 ];
 ---
 
@@ -32,14 +32,25 @@ const cols = [
       ))
     }
   </div>
-  <div class="container legal">© {new Date().getFullYear()} {brand.name}</div>
+  <div class="container legal">
+    <span>© {new Date().getFullYear()} {brand.name}</span>
+    <span>Built to run on your own infrastructure.</span>
+  </div>
 </footer>
 
 <style>
+  /* Always dark, continuing the closing band. */
   .footer {
+    --text: #efefeb;
+    --text-2: rgb(239 239 235 / 62%);
+    --text-3: rgb(239 239 235 / 40%);
+    --accent: rgb(239 239 235 / 62%);
+    --line: rgb(240 240 236 / 8%);
     margin-top: 0;
     border-top: 1px solid var(--line);
-    padding: 56px 0 32px;
+    padding: 64px 0 32px;
+    background: #161615;
+    color: var(--text);
     font-size: 14px;
   }
   .grid {
@@ -70,7 +81,13 @@ const cols = [
     color: var(--text);
   }
   .legal {
-    margin-top: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
     color: var(--text-3);
     font-size: 13px;
   }

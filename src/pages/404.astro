@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Button from "../components/Button.astro";
+import { brand } from "../brand";
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={`Page not found — ${brand.name}`} description="This page doesn't exist." noindex>
+  <section class="container nf">
+    <p class="code">404</p>
+    <h1>This page doesn't exist.</h1>
+    <p class="lead">It may have moved when the docs changed. Try the docs or head home.</p>
+    <div class="row">
+      <Button href={base}>Home</Button>
+      <Button href={`${base}docs`} variant="secondary">Docs</Button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    justify-items: start;
+    padding: 120px 0 160px;
+  }
+  .code {
+    margin: 0;
+    color: var(--text-3);
+    font: 500 14px var(--mono);
+  }
+  h1 {
+    margin: 16px 0 0;
+    font-size: clamp(34px, 4.6vw, 52px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 16px 0 0;
+    color: var(--text-2);
+    font-size: 17px;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+  }
+</style>

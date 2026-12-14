@@ -43,68 +43,30 @@ The install sets the core's public address to `https://<DOMAIN>`, which [company
 `deploy/smoke.sh` installs into a temporary folder and checks HTTPS, sign-in, an agent's MCP
 session, the worker, and backup and restore, then removes everything.
 
-## Development compose (two replicas)
+## Development trial (two replicas)
 
-
-The repository's `compose.yaml` runs Postgres plus **two** core server replicas that share it,
-so you can exercise multi-replica behaviour (events crossing replicas over Postgres
-`LISTEN`/`NOTIFY`). It is a trial setup, not a production HA configuration — a Helm chart is
-planned for that (see [Kubernetes/Helm](kubernetes-helm.md)).
-
-## Prerequisites
+`deploy/compose.dev.yaml` sits on top of the same `deploy/compose.yaml`: it builds both images from
+the checkout and adds a second core replica, so you can exercise multi-replica behaviour (events
+crossing replicas over Postgres `LISTEN`/`NOTIFY`). There is one compose file for production; the
+trial only overrides it. It is not a production HA configuration — a Helm chart is planned for
+that (see [Kubernetes/Helm](kubernetes-helm.md)).
 
 ```bash
-openssl rand -base64 32 > master.key
-export OPERATOR_TOKEN=$(openssl rand -hex 32)
-docker compose up --build -d
-```
-
-`master.key` must contain the generated key — an empty file breaks the encrypted secret store.
-Back it up separately from the database (see
-[Secrets and master-key rotation](secrets-and-master-key-rotation.md)).
-
-## Services
-
-| Service | What it runs | Port |
-|---|---|---|
-| `postgres` | `postgres:16`, database `core`, initialized by `deploy/postgres-init.sql` | internal only |
-| `core-a` | The `core` image, built from the repository `Dockerfile` | `127.0.0.1:7410` |
-| `core-b` | The same image, a second replica against the same Postgres | `127.0.0.1:7411` |
-
-Both core replicas share one `x-core` environment block:
-
-| Variable | Value | Why |
-|---|---|---|
-| `APP_DATABASE_URL` | `postgres://app:app@postgres:5432/core` | Both replicas use the same database. |
-| `APP_UI` | `true` | Serve the console UI from the core. |
-| `APP_AUTH__MODE` | `token` | Operator-token authentication is required to bind beyond loopback. |
-| `APP_AUTH__OPERATOR_TOKEN` | `${OPERATOR_TOKEN}` | Must be set — Compose refuses to start otherwise. |
-| `APP_SECRETS__BACKEND` | `encrypted` | Secrets are stored AES-256-GCM-encrypted in Postgres. |
-| `APP_SECRETS__MASTER_KEY_FILE` | `/run/secrets/master_key` | The Compose secret mounted from `./master.key`. |
-
-Postgres's own health check (`pg_isready`) gates both core replicas' startup.
-
-## Starting and checking it
-
-```bash
-docker compose up --build -d
+openssl rand -base64 32 > deploy/master.key      # once; git-ignored
+export OPERATOR_TOKEN=$(openssl rand -hex 32) POSTGRES_PASSWORD=postgres APP_DB_PASSWORD=app
+docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build -d
 curl -H "Authorization: Bearer $OPERATOR_TOKEN" localhost:7410/api/v1/capabilities
 ```
 
-Then open <http://localhost:7410> (or `:7411` for the second replica) and sign in with
-`$OPERATOR_TOKEN`.
+| Service | What it runs | Port |
+|---|---|---|
+| `core` | The `core` image, built from the repository `Dockerfile` | `127.0.0.1:7410`, and HTTPS through Caddy |
+| `core-b` | The same image and settings, a second replica against the same Postgres | `127.0.0.1:7411` |
+| `worker` | The AI worker, built from `workers/ai/Dockerfile` | none |
 
-## Rotating the master key under Compose
-
-```bash
-openssl rand -base64 32 > master.new.key
-docker compose run --rm -v ./master.new.key:/run/new.key:ro core-a \
-  secrets rotate-master --new-key-file /run/new.key
-mv master.new.key master.key && docker compose up -d --force-recreate
-```
-
-`OPERATOR_TOKEN` must be set in the environment for this command too. See
-[Secrets and master-key rotation](secrets-and-master-key-rotation.md) for the full procedure.
+Postgres, Caddy and the backup job are the production services, unchanged. Sign in on either
+replica with `$OPERATOR_TOKEN`. Rotate the master key as for an install (above), with
+`-f deploy/compose.yaml -f deploy/compose.dev.yaml` on each command.
 
 ## Testing the image against your dev database
 

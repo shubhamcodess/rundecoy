@@ -1,0 +1,229 @@
+---
+// Docs search: Pagefind's index (built after `astro build`) behind a ⌘K dialog.
+---
+
+<button type="button" class="ds-open" data-ds-open>
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4"></path></svg>
+  <span>Search docs</span>
+  <kbd>⌘K</kbd>
+</button>
+
+<dialog class="ds" data-ds aria-label="Search docs">
+  <div class="ds-box">
+    <div class="ds-field">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4"></path></svg>
+      <input type="search" placeholder="Search docs" autocomplete="off" spellcheck="false" data-ds-input />
+      <kbd>esc</kbd>
+    </div>
+    <ul class="ds-results" role="listbox" data-ds-results></ul>
+    <p class="ds-empty" data-ds-empty hidden></p>
+  </div>
+</dialog>
+
+<script>
+  type Result = { url: string; meta: { title?: string }; excerpt: string };
+  type Pagefind = { debouncedSearch(q: string): Promise<{ results: { data(): Promise<Result> }[] } | null> };
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-ds]")!;
+  const input = dialog.querySelector<HTMLInputElement>("[data-ds-input]")!;
+  const list = dialog.querySelector<HTMLUListElement>("[data-ds-results]")!;
+  const empty = dialog.querySelector<HTMLElement>("[data-ds-empty]")!;
+  let pagefind: Pagefind | null = null;
+  let active = 0;
+
+  const load = async () => {
+    if (pagefind) return pagefind;
+    try {
+      // Built after the site, so it can't be bundled: load it at run time.
+      const url = `${import.meta.env.BASE_URL}pagefind/pagefind.js`;
+      pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+    } catch {
+      empty.textContent = "Search is available on the built site.";
+      empty.hidden = false;
+    }
+    return pagefind;
+  };
+
+  const open = () => {
+    if (!dialog.open) dialog.showModal();
+    input.select();
+    load();
+  };
+  for (const b of document.querySelectorAll("[data-ds-open]")) b.addEventListener("click", open);
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/input|textarea/i.test((e.target as HTMLElement).tagName))) {
+      e.preventDefault();
+      open();
+    }
+  });
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  const mark = (i: number) => {
+    const items = [...list.children] as HTMLElement[];
+    active = Math.max(0, Math.min(i, items.length - 1));
+    items.forEach((el, n) => el.setAttribute("aria-selected", String(n === active)));
+    items[active]?.scrollIntoView({ block: "nearest" });
+  };
+
+  input.addEventListener("input", async () => {
+    const q = input.value.trim();
+    const pf = await load();
+    if (!pf) return;
+    if (!q) {
+      list.replaceChildren();
+      empty.hidden = true;
+      return;
+    }
+    const res = await pf.debouncedSearch(q);
+    if (!res) return; // superseded by a newer keystroke
+    const data = await Promise.all(res.results.slice(0, 8).map((r) => r.data()));
+    list.replaceChildren(
+      ...data.map((d) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        const a = document.createElement("a");
+        a.href = d.url.replace(/\.html$/, "");
+        const t = document.createElement("strong");
+        t.textContent = d.meta.title ?? d.url;
+        const p = document.createElement("span");
+        p.innerHTML = d.excerpt; // Pagefind escapes the text and adds only <mark>
+        a.append(t, p);
+        li.append(a);
+        return li;
+      }),
+    );
+    empty.textContent = `No results for “${q}”.`;
+    empty.hidden = data.length > 0;
+    mark(0);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      mark(active + (e.key === "ArrowDown" ? 1 : -1));
+    } else if (e.key === "Enter") {
+      list.children[active]?.querySelector("a")?.click();
+    }
+  });
+</script>
+
+<style is:global>
+  .ds-open {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-3);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 250ms var(--ease), color 250ms var(--ease);
+  }
+  .ds-open:hover {
+    border-color: var(--text-3);
+    color: var(--text-2);
+  }
+  .ds-open span {
+    flex: 1;
+    text-align: left;
+  }
+  .ds kbd,
+  .ds-open kbd {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--tile);
+    color: var(--text-3);
+    font: 500 11px var(--mono);
+  }
+  .ds {
+    width: min(640px, calc(100% - 24px));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .ds::backdrop {
+    background: rgb(10 10 10 / 35%);
+    backdrop-filter: blur(4px);
+  }
+  .ds[open] {
+    animation: ds-in 300ms var(--ease);
+  }
+  @keyframes ds-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+    }
+  }
+  .ds-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-3);
+  }
+  .ds-field input {
+    flex: 1;
+    height: 56px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+  .ds-field input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .ds-results {
+    max-height: min(60vh, 480px);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .ds-results:empty {
+    display: none;
+  }
+  .ds-results a {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .ds-results [aria-selected="true"] a,
+  .ds-results a:hover {
+    background: var(--tile);
+  }
+  .ds-results strong {
+    font-weight: 500;
+  }
+  .ds-results span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--text-2);
+    font-size: 13.5px;
+  }
+  .ds-results mark {
+    background: none;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .ds-empty {
+    margin: 0;
+    padding: 20px 18px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+</style>

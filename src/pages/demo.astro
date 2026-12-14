@@ -32,11 +32,14 @@ const points = [
           ))
         }
       </ol>
-      <p class="note">We reply within one business day. Individuals and small teams can start free without a call.</p>
+      <p class="note">
+        We reply within one business day. Individuals and small teams can start free without a call.
+        {brand.cal && <><br /><a class="calInline" href={brand.cal}>Prefer to pick a time yourself? Book on Cal →</a></>}
+      </p>
     </div>
 
     <div class="card reveal">
-      <form data-form action={brand.formspree || undefined} method="post" novalidate>
+      <form data-form novalidate>
         <input type="hidden" name="plan" data-plan />
         <div class="hp" aria-hidden="true">
           <label>Leave empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
@@ -149,6 +152,7 @@ const points = [
   const form = document.querySelector<HTMLFormElement>("[data-form]")!;
   const done = document.querySelector<HTMLElement>("[data-done]")!;
   const status = document.querySelector<HTMLElement>("[data-status]")!;
+  const opened = Date.now();
   const plan = new URLSearchParams(location.search).get("plan");
   if (plan) form.querySelector<HTMLInputElement>("[data-plan]")!.value = plan;
 
@@ -181,21 +185,35 @@ const points = [
     form.classList.add("busy");
     status.textContent = "";
     try {
-      if (brand.formspree) {
-        const res = await fetch(brand.formspree, {
+      if (brand.leads) {
+        const f = new FormData(form);
+        const body = {
+          ...Object.fromEntries([...f].filter(([k]) => k !== "agents" && k !== "consent")),
+          agents: f.getAll("agents"),
+          consent: f.has("consent"),
+          elapsed: Date.now() - opened,
+        };
+        const res = await fetch(brand.leads, {
           method: "POST",
-          body: new FormData(form),
-          headers: { Accept: "application/json" },
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
         });
         if (!res.ok) throw new Error(String(res.status));
+      } else if (brand.formspree) {
+        const f = new FormData(form);
+        f.set("_subject", `Demo request: ${f.get("company")}`);
+        const res = await fetch(brand.formspree, { method: "POST", body: f, headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(String(res.status));
       } else {
-        await new Promise((r) => setTimeout(r, 700)); // preview mode: no form endpoint yet
+        await new Promise((r) => setTimeout(r, 700)); // preview mode: no endpoint
       }
       form.hidden = true;
       done.hidden = false;
       done.focus();
     } catch {
-      status.textContent = "That didn't go through. Try again, or email us.";
+      status.innerHTML = brand.cal
+        ? `That didn't go through. Try again, or <a href="${brand.cal}">pick a time directly</a>.`
+        : "That didn't go through. Try again in a minute.";
     } finally {
       form.classList.remove("busy");
     }
@@ -259,6 +277,18 @@ const points = [
     font-size: 14px;
   }
 
+  .calInline {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .status :global(a) {
+    color: inherit;
+    text-decoration: underline;
+  }
   .card {
     padding: 32px;
     border: 1px solid var(--line);

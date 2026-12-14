@@ -1,0 +1,82 @@
+---
+// Plain text pages (security, privacy, terms): one narrow column of prose.
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  updated?: string;
+}
+const { title, description, updated } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <article class="container page">
+    <header>
+      <h1>{title.split(" — ")[0]}</h1>
+      <p class="lead">{description}</p>
+      {updated && <p class="updated">Last updated {updated}</p>}
+    </header>
+    <div class="body"><slot /></div>
+  </article>
+</Base>
+
+<style>
+  .page {
+    max-width: 760px;
+    padding: 88px 0 120px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 4.6vw, 52px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 18px 0 0;
+    color: var(--text-2);
+    font-size: 18px;
+  }
+  .updated {
+    margin: 14px 0 0;
+    color: var(--text-3);
+    font: 400 13px var(--mono);
+  }
+  .body {
+    margin-top: 48px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .body :global(h2) {
+    margin: 44px 0 0;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .body :global(p),
+  .body :global(ul) {
+    margin: 14px 0 0;
+  }
+  .body :global(ul) {
+    padding-left: 20px;
+  }
+  .body :global(li + li) {
+    margin-top: 6px;
+  }
+  .body :global(strong) {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .body :global(a) {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .body :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+</style>

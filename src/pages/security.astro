@@ -1,0 +1,55 @@
+---
+import Page from "../layouts/Page.astro";
+import { brand } from "../brand";
+const base = import.meta.env.BASE_URL;
+---
+
+<Page title={`Security — ${brand.name}`} description="How the product protects your agents' traffic, your credentials and your data." updated="14 December 2026">
+  <h2>Your infrastructure, your data</h2>
+  <p>
+    {brand.name} is self-hosted: it runs on your servers, desktop or Kubernetes cluster. Agent traffic, recorded calls,
+    twins and secrets stay in your database and storage. The product sends <strong>no telemetry</strong>. It only talks to the
+    tools you register, the model providers you configure and your identity provider.
+  </p>
+
+  <h2>Credentials and secrets</h2>
+  <ul>
+    <li>Secrets are encrypted with AES-256-GCM under per-workspace data keys, wrapped by a master key that never lives in the database. Vault and OS keychains are supported too.</li>
+    <li>Secret values are never logged, never returned by the API and never shown again after you save them.</li>
+    <li>Agents' credentials for upstream tools are injected by the gateway and forwarded, never stored with recorded calls.</li>
+    <li>The master key can be rotated without downtime.</li>
+  </ul>
+
+  <h2>Identity and access</h2>
+  <ul>
+    <li>Every agent has its own token; every person signs in through your identity provider (OIDC single sign-on) or an operator token.</li>
+    <li>Every tool call is authorized by policy before it reaches the tool. Unknown effects are treated as writes.</li>
+    <li>Calls that need a person wait for approval in Slack or the console, and are refused if nobody answers in time.</li>
+    <li>New or changed tool definitions are quarantined until a person approves them.</li>
+  </ul>
+
+  <h2>Isolation</h2>
+  <ul>
+    <li>Every table is scoped to a workspace, enforced in the application and again by Postgres row-level security.</li>
+    <li>The desktop app listens on loopback only. A server refuses to listen beyond loopback until authentication is configured.</li>
+  </ul>
+
+  <h2>Recording and audit</h2>
+  <ul>
+    <li>Recorded traffic is redacted before it is stored, and kept for a retention period you choose.</li>
+    <li>Policy changes, approvals and sign-ins are written to an audit log.</li>
+  </ul>
+
+  <h2>How it is built</h2>
+  <ul>
+    <li>Core written in Rust, with unsafe code forbidden. TLS through rustls; no OpenSSL.</li>
+    <li>Container images are distroless and run as a non-root user, with no shell inside.</li>
+    <li>Dependencies are checked for known advisories and licences on every change.</li>
+  </ul>
+
+  <h2>Reporting a vulnerability</h2>
+  <p>
+    Please report security issues privately through a <a href={`${brand.github}/security/advisories/new`}>GitHub security advisory</a>,
+    or <a href={`${base}demo`}>contact us</a>. We reply within two business days. Please don't open a public issue.
+  </p>
+</Page>

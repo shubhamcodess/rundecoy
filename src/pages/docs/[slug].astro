@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { sections } from "../../docs/nav";
+import DocsSearch from "../../components/DocsSearch.astro";
 
 export async function getStaticPaths() {
   const pages = [...(await getCollection("site")), ...(await getCollection("guide"))];
@@ -24,6 +25,7 @@ const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
 <Base title={`${page.data.title} — Docs`} description={page.data.summary}>
   <div class="container docs">
     <aside class="side">
+      <div class="search"><DocsSearch /></div>
       <details class="mobileNav">
         <summary>{current?.title} · {page.data.title}</summary>
         <nav aria-label="Docs"></nav>
@@ -48,7 +50,7 @@ const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
       </nav>
     </aside>
 
-    <article class="prose">
+    <article class="prose" data-pagefind-body>
       <Content />
       <nav class="pager" aria-label="Pages">
         {
@@ -90,6 +92,24 @@ const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
 </Base>
 
 <script>
+  // Copy buttons on code blocks.
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+    const wrap = document.createElement("div");
+    wrap.className = "codeWrap";
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "copyBtn";
+    b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(pre.innerText.trimEnd());
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy"), 1600);
+    });
+    wrap.append(b);
+  }
+
   // The phone menu reuses the sidebar tree.
   const tree = document.querySelector(".tree");
   const slot = document.querySelector(".mobileNav nav");
@@ -113,6 +133,46 @@ const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
     overflow-y: auto;
     padding-bottom: 24px;
     font-size: 14px;
+  }
+  .search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 18px;
+    background: var(--bg);
+  }
+  .prose :global(.codeWrap) {
+    position: relative;
+  }
+  .prose :global(.codeWrap pre) {
+    padding-right: 76px;
+  }
+  .prose :global(.copyBtn) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-3);
+    font: 500 12px var(--font);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 250ms var(--ease), color 250ms var(--ease);
+  }
+  .prose :global(.codeWrap:hover .copyBtn),
+  .prose :global(.copyBtn:focus-visible) {
+    opacity: 1;
+  }
+  .prose :global(.copyBtn:hover) {
+    color: var(--text);
+  }
+  @media (hover: none) {
+    .prose :global(.copyBtn) {
+      opacity: 1;
+    }
   }
   .group + .group {
     margin-top: 22px;

@@ -7,6 +7,7 @@ export const brand = {
   docs: "https://github.com/shubhamcodess/trydecoy#readme",
   releases: "https://github.com/shubhamcodess/trydecoy/releases",
   install: "curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | sh",
-  cal: "", // Cal.com booking link; empty hides the booking step
-  formspree: "", // Formspree form endpoint, e.g. https://formspree.io/f/xxxx
+  cal: "https://cal.com/shubham-prakash-0x6uz1", // booking link; empty hides it
+  formspree: "https://formspree.io/f/xjyrrbyw", // demo form endpoint (used when leads is empty)
+  leads: "", // the leads worker URL (leads/worker.js); takes precedence over formspree
 } as const;

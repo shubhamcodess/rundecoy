@@ -1,0 +1,87 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="beta" data-beta>
+  <div class="container row">
+    <a href={`${base}demo`}>
+      <span>In private beta<span class="more"> with a few design partners</span>.</span> <span class="go">Join them →</span>
+    </a>
+    <button type="button" aria-label="Dismiss" data-beta-close>
+      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4"></path></svg>
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  // Hidden before paint once dismissed, so nothing jumps.
+  if (localStorage.getItem("beta-bar") === "closed") document.currentScript.previousElementSibling.hidden = true;
+</script>
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-beta]")!;
+  bar.querySelector("[data-beta-close]")!.addEventListener("click", () => {
+    bar.hidden = true;
+    localStorage.setItem("beta-bar", "closed");
+  });
+</script>
+
+<style>
+  .beta {
+    background: var(--tile);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .beta[hidden] {
+    display: none;
+  }
+  .row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 38px;
+    padding-inline: 32px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    transition: color 250ms var(--ease);
+  }
+  a:hover {
+    color: var(--text);
+  }
+  .go {
+    white-space: nowrap;
+    color: var(--text);
+    font-weight: 500;
+  }
+  button {
+    position: absolute;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-3);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--text);
+    background: var(--accent-soft);
+  }
+  @media (max-width: 520px) {
+    .row {
+      justify-content: flex-start;
+      padding-inline: 0 36px;
+    }
+    .more {
+      display: none;
+    }
+  }
+</style>
