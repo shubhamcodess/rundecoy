@@ -1,10 +1,10 @@
-// Demo requests from the site's /demo form become GitHub issues in LEADS_REPO.
+// Demo and beta requests from the site's /demo and /beta forms become GitHub issues in LEADS_REPO.
 // A Cloudflare Worker (free plan): the GitHub token never reaches the browser.
 //
 // Env: LEADS_REPO ("owner/repo"), ALLOWED_ORIGINS (comma-separated), GITHUB_TOKEN (secret:
 // fine-grained, this one repository, Issues read/write only), LIMITER (optional rate-limit binding).
 
-const LIMITS = { name: 120, email: 254, company: 160, role: 60, team_size: 20, deployment: 40, plan: 40, message: 4000 };
+const LIMITS = { name: 120, email: 254, company: 160, role: 60, team_size: 20, deployment: 40, plan: 40, request: 10, message: 4000 };
 const AGENTS = new Set(["Claude Code", "Cursor", "Copilot", "Custom agents", "Other"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -67,6 +67,7 @@ export function clean(d) {
   if (!EMAIL.test(out.email)) return { error: "email" };
   if (!out.company) return { error: "company" };
   if (d.consent !== true) return { error: "consent" };
+  out.request = out.request === "beta" ? "beta" : "demo";
   out.agents = Array.isArray(d.agents) ? d.agents.filter((a) => AGENTS.has(a)) : [];
   return out;
 }
@@ -87,8 +88,8 @@ export function issue(l) {
     "", "**What they want to solve**", "", l.message ? quote(l.message) : "—",
   ].join("\n");
   return {
-    title: `Demo: ${l.company.slice(0, 80)}${l.name ? ` (${l.name.slice(0, 40)})` : ""}`.replace(/[@#]/g, ""),
+    title: `${l.request === "beta" ? "Beta" : "Demo"}: ${l.company.slice(0, 80)}${l.name ? ` (${l.name.slice(0, 40)})` : ""}`.replace(/[@#]/g, ""),
     body,
-    labels: ["demo-request", ...(l.plan ? [`plan:${l.plan.toLowerCase().replace(/[^a-z0-9-]/g, "")}`] : [])],
+    labels: [`${l.request}-request`, ...(l.plan ? [`plan:${l.plan.toLowerCase().replace(/[^a-z0-9-]/g, "")}`] : [])],
   };
 }

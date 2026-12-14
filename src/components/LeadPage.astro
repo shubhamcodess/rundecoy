@@ -1,0 +1,682 @@
+---
+import Base from "../layouts/Base.astro";
+import { brand } from "../brand";
+
+const roles = ["Platform / Infra", "Security", "Engineering lead", "Founder / CTO", "Other"];
+const sizes = ["1–10", "11–50", "51–200", "201–1,000", "1,000+"];
+const agents = ["Claude Code", "Cursor", "Copilot", "Custom agents", "Other"];
+const deploys = ["Desktop", "Docker", "Kubernetes", "Air-gapped", "Not sure"];
+// One page, two asks: a demo, or a place in the private beta.
+interface Props {
+  kind: "demo" | "beta";
+}
+const { kind } = Astro.props;
+const copy = {
+  demo: {
+    title: `Book a demo — ${brand.name}`,
+    description: "A 30-minute walkthrough on your own agents and tools.",
+    h1: "See it on your own agents.",
+    lead: "A 30-minute walkthrough with an engineer, not a sales script. Bring an agent and a tool it uses.",
+    submit: "Request a demo",
+    subject: "Demo request",
+    done: "Thanks, we'll be in touch.",
+    points: [
+      ["Your agents, live", "We connect one of your agents and watch its tool calls arrive, with cost per call."],
+      ["Policy and approvals", "Block a destructive call, then approve one from Slack or the console."],
+      ["A twin of your tool", "Build a twin from recorded calls and rerun the agent against it."],
+    ],
+  },
+  beta: {
+    title: `Join the private beta — ${brand.name}`,
+    description: "We're onboarding a few solution teams at a time.",
+    h1: "Join the private beta.",
+    lead: "We're onboarding a few solution teams at a time. Tell us about your agents and we'll set you up on your own servers.",
+    submit: "Request beta access",
+    subject: "Beta request",
+    done: "Thanks, you're on the list.",
+    points: [
+      ["Set up with us", "An engineer helps you install it and connect your first agents and tools."],
+      ["A direct line", "A shared channel with the people building it. Questions answered the same day."],
+      ["Shape what's next", "Your workflows decide what we build next. Free while in beta."],
+    ],
+  },
+}[kind];
+const points = copy.points;
+---
+
+<Base title={copy.title} description={copy.description}>
+  <section class="container page">
+    <div class="pitch reveal">
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      {
+        brand.cal && (
+          <a class="cal" href={brand.cal} target="_blank" rel="noopener">
+            <span class="calIcon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40">
+                <rect width="40" height="40" rx="10" fill="#111" />
+                <text x="20" y="25.5" text-anchor="middle" font-family="Inter Variable, sans-serif" font-size="13" font-weight="700" fill="#fff" letter-spacing="-0.4">Cal</text>
+              </svg>
+            </span>
+            <span class="calText">
+              <strong>Pick a time now</strong>
+              <span>30 minutes on Cal.com, no form needed</span>
+            </span>
+            <span class="calGo" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8h8M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+          </a>
+        )
+      }
+      <p class="note">Or send your details here and we'll reply within one business day. Individuals and small teams can start free without a call.</p>
+      <ol class="points">
+        {
+          points.map(([title, text], i) => (
+            <li>
+              <span class="n">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <strong>{title}</strong>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="card reveal">
+      <form data-form data-subject={copy.subject} novalidate>
+        <input type="hidden" name="request" value={kind} />
+        <input type="hidden" name="plan" data-plan />
+        <div class="hp" aria-hidden="true">
+          <label>Leave empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>Name</span>
+            <input name="name" autocomplete="name" placeholder="Ada Lovelace" />
+          </label>
+          <label class="field">
+            <span>Work email <em>required</em></span>
+            <input name="email" type="email" required autocomplete="email" placeholder="ada@company.com" />
+            <small class="error" data-error="email">Enter a valid email.</small>
+            <small class="hint" data-hint="email">A work email helps us prepare.</small>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Company <em>required</em></span>
+          <input name="company" required autocomplete="organization" placeholder="Company name" />
+          <small class="error" data-error="company">Tell us where you work.</small>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>Role</span>
+            <select name="role">
+              <option value="">Choose…</option>
+              {roles.map((r) => <option>{r}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>Team size</span>
+            <select name="team_size">
+              <option value="">Choose…</option>
+              {sizes.map((r) => <option>{r}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend>Agents in use</legend>
+          <div class="chips">
+            {
+              agents.map((a) => (
+                <label class="chip">
+                  <input type="checkbox" name="agents" value={a} />
+                  <span>{a}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Where would it run?</legend>
+          <div class="chips">
+            {
+              deploys.map((a) => (
+                <label class="chip">
+                  <input type="radio" name="deployment" value={a} />
+                  <span>{a}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span>What do you want to solve? <em>optional</em></span>
+          <textarea name="message" rows="3" placeholder="E.g. our coding agents touch production databases and we can't see what they do."
+          ></textarea>
+        </label>
+
+        <label class="consent">
+          <input type="checkbox" name="consent" required />
+          <span>Contact me about this request. Nothing else, no newsletter.</span>
+        </label>
+        <small class="error" data-error="consent">Please tick this so we can reply.</small>
+
+        <button class="submit" type="submit">
+          <span class="label">{copy.submit}</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+        <p class="status" role="status" data-status></p>
+      </form>
+
+      <div class="done" data-done tabindex="-1" hidden>
+        <div class="tick" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+        </div>
+        <h2>{copy.done}</h2>
+        <p>Expect a reply within one business day.</p>
+        {
+          brand.cal && (
+            <a class="calLink" href={brand.cal}>
+              Pick a time now →
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { brand } from "../brand";
+
+  const form = document.querySelector<HTMLFormElement>("[data-form]")!;
+  const done = document.querySelector<HTMLElement>("[data-done]")!;
+  const status = document.querySelector<HTMLElement>("[data-status]")!;
+  const opened = Date.now();
+  const plan = new URLSearchParams(location.search).get("plan");
+  if (plan) form.querySelector<HTMLInputElement>("[data-plan]")!.value = plan;
+
+  const freeMail = /@(gmail|yahoo|hotmail|outlook|icloud|proton(mail)?|aol)\./i;
+  const email = form.elements.namedItem("email") as HTMLInputElement;
+  email.addEventListener("input", () => {
+    form.querySelector("[data-hint=email]")!.classList.toggle("show", freeMail.test(email.value));
+    if (email.closest(".field")!.classList.contains("invalid") && email.validity.valid) {
+      email.closest(".field")!.classList.remove("invalid");
+    }
+  });
+
+  const check = () => {
+    let first: HTMLElement | null = null;
+    for (const name of ["email", "company", "consent"]) {
+      const el = form.elements.namedItem(name) as HTMLInputElement;
+      const ok = el.type === "checkbox" ? el.checked : el.checkValidity() && el.value.trim() !== "";
+      const wrap = name === "consent" ? form : el.closest(".field")!;
+      form.querySelector(`[data-error=${name}]`)!.classList.toggle("show", !ok);
+      if (name !== "consent") wrap.classList.toggle("invalid", !ok);
+      if (!ok && !first) first = el;
+    }
+    first?.focus();
+    return !first;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!check()) return;
+    form.classList.add("busy");
+    status.textContent = "";
+    try {
+      if (brand.leads) {
+        const f = new FormData(form);
+        const body = {
+          ...Object.fromEntries([...f].filter(([k]) => k !== "agents" && k !== "consent")),
+          agents: f.getAll("agents"),
+          consent: f.has("consent"),
+          elapsed: Date.now() - opened,
+        };
+        const res = await fetch(brand.leads, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+      } else if (brand.formspree) {
+        const f = new FormData(form);
+        f.set("_subject", `${form.dataset.subject}: ${f.get("company")}`);
+        const res = await fetch(brand.formspree, { method: "POST", body: f, headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(String(res.status));
+      } else {
+        await new Promise((r) => setTimeout(r, 700)); // preview mode: no endpoint
+      }
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    } catch {
+      status.innerHTML = brand.cal
+        ? `That didn't go through. Try again, or <a href="${brand.cal}">pick a time directly</a>.`
+        : "That didn't go through. Try again in a minute.";
+    } finally {
+      form.classList.remove("busy");
+    }
+  });
+</script>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 72px;
+    align-items: start;
+    padding-top: 80px;
+    padding-bottom: clamp(96px, 12vw, 152px);
+  }
+  .pitch {
+    position: sticky;
+    top: 112px;
+  }
+  h1 {
+    margin: 18px 0 0;
+    font-size: clamp(34px, 4.6vw, 52px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    max-width: 44ch;
+    margin: 20px 0 0;
+    color: var(--text-2);
+    font-size: 17px;
+  }
+  .points {
+    display: grid;
+    gap: 22px;
+    margin: 48px 0 0;
+    padding: 32px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+  .points li {
+    display: flex;
+    gap: 16px;
+  }
+  .n {
+    padding-top: 3px;
+    color: var(--accent);
+    font: 500 12px var(--mono);
+  }
+  .points strong {
+    font-weight: 500;
+  }
+  .points p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 15px;
+  }
+  .note {
+    margin: 20px 0 0;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+
+  .cal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding: 16px 16px 16px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--tile);
+    transition: background 300ms var(--ease);
+  }
+  .cal:hover {
+    background: color-mix(in srgb, var(--tile) 70%, var(--text) 6%);
+  }
+  .calIcon svg {
+    display: block;
+  }
+  :global([data-theme="dark"]) .calIcon rect {
+    fill: #efefeb;
+  }
+  :global([data-theme="dark"]) .calIcon text {
+    fill: #161615;
+  }
+  .calText {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+  }
+  .calText strong {
+    font-weight: 500;
+  }
+  .calText span {
+    color: var(--text-2);
+    font-size: 14px;
+  }
+  .calGo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+  }
+  .cal:hover .calGo svg {
+    animation: nudge 700ms var(--ease);
+  }
+  @keyframes nudge {
+    40% {
+      transform: translateX(3px);
+    }
+  }
+  .status :global(a) {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  form {
+    display: grid;
+    gap: 20px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+  .field {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .field > span,
+  legend {
+    padding: 0;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  legend {
+    margin-bottom: 8px;
+  }
+  em {
+    margin-left: 6px;
+    color: var(--text-3);
+    font-style: normal;
+    font-weight: 400;
+  }
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    transition:
+      border-color 250ms var(--ease),
+      box-shadow 250ms var(--ease);
+  }
+  textarea {
+    height: auto;
+    padding: 12px 14px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23888' stroke-opacity='.8' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  select:has(option[value=""]:checked) {
+    color: var(--text-3);
+  }
+  /* Browser autofill keeps the field's own colours. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    box-shadow: 0 0 0 1000px var(--input-bg) inset;
+    transition: background-color 9999s;
+  }
+  input:-webkit-autofill:focus {
+    box-shadow:
+      0 0 0 1000px var(--input-bg) inset,
+      0 0 0 3px var(--accent-soft);
+  }
+  ::placeholder {
+    color: var(--text-3);
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--text-3);
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .invalid input {
+    border-color: var(--danger);
+  }
+  .error,
+  .hint {
+    display: none;
+    font-size: 12.5px;
+  }
+  .error {
+    color: var(--danger);
+  }
+  .hint {
+    color: var(--text-3);
+  }
+  .error.show,
+  .hint.show {
+    display: block;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 250ms var(--ease),
+      border-color 250ms var(--ease),
+      background 250ms var(--ease);
+  }
+  .chip span:hover {
+    color: var(--text);
+    border-color: var(--text-3);
+  }
+  .chip input:checked + span {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: var(--text-2);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .consent input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+  }
+
+  .submit {
+    position: relative;
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background 300ms var(--ease),
+      transform 300ms var(--ease);
+  }
+  .submit:hover {
+    background: var(--primary-hover);
+  }
+  .submit:active {
+    transform: translateY(1px);
+  }
+  .spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    border: 2px solid color-mix(in srgb, var(--primary-fg) 25%, transparent);
+    border-top-color: var(--primary-fg);
+    border-radius: 50%;
+    opacity: 0;
+    animation: spin 800ms linear infinite;
+  }
+  .busy .submit {
+    pointer-events: none;
+  }
+  .busy .label {
+    opacity: 0;
+  }
+  .busy .spinner {
+    opacity: 1;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .status {
+    margin: -6px 0 0;
+    color: var(--danger);
+    font-size: 14px;
+    text-align: center;
+  }
+  .status:empty {
+    display: none;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .done {
+    display: grid;
+    justify-items: center;
+    padding: 48px 8px;
+    text-align: center;
+    animation: rise 700ms var(--ease);
+  }
+  .done[hidden],
+  form[hidden] {
+    display: none;
+  }
+  .done:focus {
+    outline: none;
+  }
+  .tick {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: var(--ok);
+  }
+  .done h2 {
+    margin: 20px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .done p {
+    margin: 8px 0 0;
+    color: var(--text-2);
+  }
+  .calLink {
+    margin-top: 24px;
+    color: var(--accent);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .page {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-top: 48px;
+    }
+    .pitch {
+      position: static;
+    }
+  }
+  @media (max-width: 520px) {
+    .card {
+      padding: 22px 18px;
+    }
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

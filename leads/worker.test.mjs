@@ -15,6 +15,8 @@ const i = issue(l);
 assert.ok(!/(^|[^\\])@octocat/.test(i.body) && !i.title.includes("@"));
 assert.ok(i.body.includes("Acme \\| Inc") && i.body.includes("> Hi \\#1"));
 assert.deepEqual(i.labels, ["demo-request", "plan:enterprise"]);
+assert.equal(issue(clean({ ...good, request: "beta" })).labels[0], "beta-request");
+assert.ok(issue(clean({ ...good, request: "beta" })).title.startsWith("Beta: "));
 
 const env = { LEADS_REPO: "o/r", ALLOWED_ORIGINS: "https://site.test", GITHUB_TOKEN: "t" };
 let sent;
