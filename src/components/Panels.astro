@@ -1,0 +1,464 @@
+---
+const steps = [
+  ["Recorded", "1,284 calls across 9 tools"],
+  ["Compiled", "State model and rules"],
+  ["Verified", "128 of 128 replays match"],
+  ["Serving", "3 ms median"],
+];
+const activity = [
+  ["bad", "Blocked", "09:42", "sales-assistant tried to delete an account in Salesforce. Blocked by the policy crm-no-delete."],
+  ["", "Approved", "09:38", "finance-analyst asked to refund $1,240.00 in Stripe. Maya Chen approved it in Slack."],
+  ["", "Safe Mode", "09:31", "Priya Shah switched release-bot to read-only."],
+];
+const tools = [
+  ["postgres.query", "4,812", "0.1%"],
+  ["github.get_pull_request", "2,140", "0%"],
+  ["stripe.get_customer", "1,377", "0.4%"],
+  ["slack.post_message", "903", "0%"],
+];
+const spend = [
+  ["finance-analyst", 82, "18.2K"],
+  ["support-copilot", 56, "12.4K"],
+  ["release-bot", 38, "8.5K"],
+];
+---
+
+<section class="section container panels" id="twins">
+  <article class="panel reveal">
+    <div class="copy">
+      <h2 class="h2">A twin of every tool your agents touch.</h2>
+      <p>
+        Decoy compiles each tool's behaviour from calls it has already recorded, checks it against the real responses,
+        and serves it in milliseconds. Point an agent at twins to test a change, replay an incident or red-team a
+        prompt. Nothing reaches production.
+      </p>
+      <p class="fine">Deterministic: the same seed gives the same answers, every run. What the recordings don't cover is flagged, never made up.</p>
+    </div>
+    <div class="stage">
+      <div class="screen build" data-build>
+        <div class="bHead">
+          <span class="ic">S</span>
+          <span><b>stripe</b> <span class="soft">twin v3</span></span>
+          <span class="pill ok" data-ready>Ready</span>
+        </div>
+        <ol class="steps">
+          {
+            steps.map(([t, d]) => (
+              <li>
+                <span class="mark" />
+                <span class="sk">
+                  <span class="bar" style="width:38%" />
+                </span>
+                <span class="done">
+                  <b>{t}</b>
+                  <span>{d}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="gap">
+          <span class="pill">Not covered</span>
+          <span class="mono">refunds.create_dispute</span>
+          <span class="soft">sent for review</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel flip reveal" id="security">
+    <div class="copy">
+      <h2 class="h2">Agents get the same checks your people do.</h2>
+      <p>
+        Every agent has its own identity and policy. Destructive calls can need a person's sign-off in Slack, email or
+        the console, and a request nobody answers is denied. Safe Mode makes any agent read-only with one switch.
+      </p>
+    </div>
+    <div class="stage">
+      <div class="screen act">
+        <p class="aTitle">Recent activity</p>
+        <ol>
+          {
+            activity.map(([k, t, time, text]) => (
+              <li>
+                <span class="dot" />
+                <div class="entry">
+                  <div class="eTop">
+                    <span class={`pill ${k}`}>{t}</span>
+                    <span class="soft mono">{time}</span>
+                  </div>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel reveal">
+    <div class="copy">
+      <h2 class="h2">Know what every agent did, and what it cost.</h2>
+      <p>
+        Each call is recorded with its arguments, result, latency and tokens, redacted before it is stored. Search it,
+        export it, or replay it against a twin later.
+      </p>
+    </div>
+    <div class="stage stack">
+      <div class="screen tbl">
+        <p class="aTitle">Top tools</p>
+        <div class="tr th"><span>Tool</span><span>Calls</span><span>Errors</span></div>
+        {
+          tools.map(([t, c, e]) => (
+            <div class="tr">
+              <span class="mono">{t}</span>
+              <span>{c}</span>
+              <span>{e}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="screen spend">
+        <p class="aTitle">Spend by agent <span class="soft">· tokens, estimate</span></p>
+        <ul>
+          {
+            spend.map(([a, w, n]) => (
+              <li>
+                <span class="lab">
+                  {a}
+                  <b>{n}</b>
+                </span>
+                <span class="track">
+                  <span style={`--w:${w}%`} />
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+  // The twin build resolves step by step the first time it scrolls into view.
+  const build = document.querySelector<HTMLElement>("[data-build]");
+  if (build) {
+    const items = [...build.querySelectorAll("li")];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const run = () => items.forEach((li, i) => setTimeout(() => li.classList.add("ok"), reduce ? 0 : 500 + i * 700));
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      run();
+      setTimeout(() => build.classList.add("ready"), reduce ? 0 : 500 + items.length * 700);
+    }, { threshold: 0.5 });
+    io.observe(build);
+  }
+</script>
+
+<style>
+  .panels {
+    display: grid;
+    gap: 16px;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--tile);
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(32px, 5vw, 64px);
+  }
+  .copy .h2 {
+    font-size: clamp(28px, 3vw, 40px);
+    max-width: 16ch;
+  }
+  .copy p {
+    max-width: 48ch;
+    margin: 20px 0 0;
+    color: var(--text-2);
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .copy .fine {
+    margin-top: 16px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+  .stage {
+    display: grid;
+    align-content: center;
+    padding: clamp(24px, 4vw, 48px);
+    background: var(--tile-2);
+  }
+  .flip .copy {
+    order: 2;
+  }
+  .screen {
+    padding: 18px;
+    font-size: 13px;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--bar);
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .aTitle {
+    margin: 0 0 14px;
+    font-weight: 500;
+  }
+
+  /* Twin build */
+  .bHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bHead b {
+    font-weight: 500;
+  }
+  .bHead .pill {
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+  }
+  .ready .bHead .pill {
+    opacity: 1;
+  }
+  .steps {
+    display: grid;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: center;
+    min-height: 46px;
+  }
+  .steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 30px;
+    bottom: -8px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .mark {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+    transition: all 500ms var(--ease);
+  }
+  .ok .mark {
+    background: var(--text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3 7 10.8l4.5-5' fill='none' stroke='%23f5f5f3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;
+    box-shadow: none;
+  }
+  :global([data-theme="dark"]) .ok .mark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3 7 10.8l4.5-5' fill='none' stroke='%23161615' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .sk,
+  .done {
+    grid-column: 2;
+    grid-row: 1;
+    transition: opacity 500ms var(--ease);
+  }
+  .done {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    opacity: 0;
+  }
+  .done b {
+    font-weight: 500;
+  }
+  .done span {
+    color: var(--text-3);
+    text-align: right;
+  }
+  .ok .sk {
+    opacity: 0;
+  }
+  .ok .done {
+    opacity: 1;
+  }
+  .gap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--panel);
+    font-size: 12.5px;
+  }
+  .gap .mono {
+    font-size: 11.5px;
+  }
+
+  /* Activity */
+  .act ol {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    list-style: none;
+  }
+  .act ol::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 14px;
+    bottom: 14px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .act li {
+    position: relative;
+  }
+  .dot {
+    position: absolute;
+    left: -22px;
+    top: 15px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+  .entry {
+    padding: 12px 14px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .eTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .eTop .mono {
+    font-size: 11.5px;
+  }
+  .entry p {
+    margin: 8px 0 0;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  /* Observe: two overlapping screens */
+  .stack {
+    position: relative;
+    grid-template-columns: 1fr;
+    min-height: 380px;
+  }
+  .tbl {
+    width: 86%;
+  }
+  .tr {
+    display: grid;
+    grid-template-columns: 1fr 56px 52px;
+    gap: 10px;
+    align-items: center;
+    height: 36px;
+    border-top: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .tr span:not(:first-child) {
+    color: var(--text-2);
+    text-align: right;
+  }
+  .tr .mono {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .th {
+    color: var(--text-3);
+    font-size: 12px;
+    border-top: 0;
+    height: 26px;
+  }
+  .th span:not(:first-child) {
+    color: var(--text-3);
+  }
+  .spend {
+    width: 66%;
+    margin: -64px 0 0 auto;
+    position: relative;
+  }
+  .spend ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lab {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .lab b {
+    color: var(--text-3);
+    font-weight: 400;
+    font-size: 12px;
+  }
+  .track {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bar);
+  }
+  .track span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--text-2);
+    transition: width 1.2s var(--ease) 400ms;
+  }
+  :global(.in) .track span {
+    width: var(--w);
+  }
+
+  @media (max-width: 900px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .flip .copy {
+      order: 0;
+    }
+    .stack {
+      min-height: 0;
+    }
+    .tbl,
+    .spend {
+      width: 100%;
+    }
+    .spend {
+      margin: 12px 0 0;
+    }
+  }
+</style>

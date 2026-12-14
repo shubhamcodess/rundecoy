@@ -1,0 +1,43 @@
+---
+import Button from "./Button.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="cta">
+  <div class="container">
+    <h2 class="h2"><span class="soft">Let your agents do real work.</span><br />Keep every call in check.</h2>
+    <div class="ctas">
+      <Button href={`${base}demo`} size="lg">Book a demo</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Closing band: always dark. */
+  .cta {
+    margin-top: clamp(80px, 11vw, 144px);
+    padding: clamp(72px, 10vw, 128px) 0;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 5%) 1px, transparent 0) 0 0 / 14px 14px,
+      #161615;
+    color: #efefeb;
+  }
+  .cta .h2 {
+    font-size: clamp(36px, 5.4vw, 68px);
+    font-weight: 450;
+    letter-spacing: -0.045em;
+  }
+  .cta .soft {
+    color: rgb(239 239 235 / 50%);
+  }
+  .ctas {
+    margin-top: 36px;
+  }
+  .cta :global(.btn.primary) {
+    --primary-bg: #efefeb;
+    --primary-fg: #161615;
+    --primary-hover: #ffffff;
+  }
+
+</style>

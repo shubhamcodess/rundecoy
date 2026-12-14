@@ -1,0 +1,104 @@
+---
+import Button from "./Button.astro";
+import AgentSession from "./AgentSession.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="hero">
+  <div class="container grid">
+    <div class="copy">
+      <h1 class="reveal">
+        <span class="strong">Let agents use real tools.</span>
+        <span class="soft">Stay in control of every call.</span>
+      </h1>
+      <p class="lead reveal">
+        Record, govern and replay what your agents do across MCP servers and APIs. Test them on twins before
+        they touch production.
+      </p>
+      <div class="ctas reveal">
+        <Button href={`${base}docs/install`} size="lg">Get started</Button>
+        <Button href={`${base}demo`} variant="secondary" size="lg" arrow={false}>Book a demo</Button>
+      </div>
+      <p class="fine reveal">Self-hosted. Works with Claude Code, Cursor and any MCP client.</p>
+    </div>
+    <div class="visual tile reveal">
+      <AgentSession />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: clamp(48px, 9vh, 112px) 0 64px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 6vw, 88px);
+    align-items: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 5.2vw, 64px);
+    font-weight: 500;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  h1 span {
+    display: block;
+  }
+  .soft {
+    color: var(--text-3);
+  }
+  .lead {
+    max-width: 44ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: clamp(16px, 1.35vw, 18px);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .fine {
+    margin: 22px 0 0;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .copy .reveal:nth-child(2) {
+    transition-delay: 80ms;
+  }
+  .copy .reveal:nth-child(3) {
+    transition-delay: 160ms;
+  }
+  .copy .reveal:nth-child(4) {
+    transition-delay: 240ms;
+  }
+  .visual {
+    padding: clamp(10px, 1.6vw, 18px);
+    transition-delay: 200ms;
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .visual {
+      max-width: 640px;
+    }
+  }
+  @media (max-width: 520px) {
+    .ctas :global(.btn) {
+      flex: 1 1 0;
+      justify-content: center;
+    }
+    .ctas :global(.btn.primary) {
+      justify-content: space-between;
+    }
+  }
+</style>

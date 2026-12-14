@@ -1,0 +1,134 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Button from "./Button.astro";
+
+const base = import.meta.env.BASE_URL;
+const plans = [
+  {
+    name: "Individual",
+    price: "Free",
+    who: "For one developer and their agents.",
+    cta: ["Get started", `${base}docs/install`],
+    items: ["Gateway, recording and search", "Policies and Safe Mode", "Approvals in the console", "Twins and replay"],
+  },
+  {
+    name: "Small team",
+    price: "Free",
+    who: "For a team sharing agents and tools.",
+    cta: ["Get started", `${base}docs/install`],
+    items: ["Everything in Individual", "Shared workspaces and roles", "Approvals in Slack and email", "Audit log"],
+  },
+  {
+    name: "Enterprise",
+    price: "Talk to us",
+    who: "For companies rolling agents out at scale.",
+    cta: ["Contact sales", `${base}demo?plan=enterprise`],
+    items: ["Everything in Small team", "Company sign-in (SSO)", "Kubernetes and air-gapped installs", "Support with response times"],
+    dark: true,
+  },
+];
+---
+
+<section class="section container" id="pricing">
+  <SectionHead strong="Free for individuals and small teams." soft="Enterprise when you need it." />
+  <div class="plans">
+    {
+      plans.map((p) => (
+        <article class:list={["plan reveal", p.dark ? "dark" : "tile"]}>
+          <div>
+            <h3>{p.name}</h3>
+            <p class="price">{p.price}</p>
+            <p class="who">{p.who}</p>
+          </div>
+          <ul>
+            {p.items.map((i) => (
+              <li>
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {i}
+              </li>
+            ))}
+          </ul>
+          <Button href={p.cta[1]} variant={p.dark ? "primary" : "secondary"} arrow={p.dark}>
+            {p.cta[0]}
+          </Button>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 30px;
+    border-radius: 20px;
+  }
+  .plan :global(.btn) {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  h3 {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .price {
+    margin: 10px 0 0;
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .who {
+    margin: 12px 0 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+  }
+  ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: 14.5px;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  li svg {
+    flex: none;
+    color: var(--text-3);
+  }
+  .dark {
+    --text: #efefeb;
+    --text-2: rgb(239 239 235 / 64%);
+    --text-3: rgb(239 239 235 / 42%);
+    --line: rgb(239 239 235 / 10%);
+    --primary-bg: #efefeb;
+    --primary-fg: #161615;
+    --primary-hover: #ffffff;
+    background: #1b1b1a;
+    color: var(--text);
+  }
+  :global([data-theme="dark"]) .dark {
+    background: #26262a;
+  }
+  @media (max-width: 960px) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

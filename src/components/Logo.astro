@@ -1,0 +1,22 @@
+---
+import { brand } from "../brand";
+---
+
+<a href={import.meta.env.BASE_URL} class="logo" aria-label={`${brand.name} home`}>
+  <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+    <path d="M9 6h7a10 10 0 0 1 0 20H9z" fill="none" stroke="currentColor" stroke-width="2.4"></path>
+    <path d="M16 6a10 10 0 0 1 0 20" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="3.2 2.8"></path>
+  </svg>
+  <span>{brand.name}</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 17px;
+  }
+</style>

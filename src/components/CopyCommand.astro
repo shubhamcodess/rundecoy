@@ -1,0 +1,87 @@
+---
+interface Props {
+  command: string;
+}
+const { command } = Astro.props;
+---
+
+<div class="copy" data-copy={command}>
+  <span class="prompt" aria-hidden="true">$</span>
+  <code>{command}</code>
+  <button type="button" aria-label="Copy command">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="icon-copy"
+      ><rect x="5" y="5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"
+      ></rect><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" fill="none" stroke="currentColor" stroke-width="1.3"
+      ></path></svg
+    >
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="icon-done"
+      ><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg
+    >
+  </button>
+</div>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>("[data-copy]")) {
+    const btn = el.querySelector("button")!;
+    btn.addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(el.dataset.copy ?? "");
+      el.classList.add("done");
+      btn.setAttribute("aria-label", "Copied");
+      setTimeout(() => {
+        el.classList.remove("done");
+        btn.setAttribute("aria-label", "Copy command");
+      }, 1600);
+    });
+  }
+</script>
+
+<style>
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    height: 44px;
+    padding: 0 6px 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    font: 400 13px var(--mono);
+  }
+  .prompt {
+    color: var(--text-3);
+  }
+  code {
+    overflow: hidden;
+    color: var(--text-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-3);
+    cursor: pointer;
+    transition:
+      color 250ms var(--ease),
+      background 250ms var(--ease);
+  }
+  button:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .icon-done,
+  .done .icon-copy {
+    display: none;
+  }
+  .done .icon-done {
+    display: block;
+    color: var(--ok);
+  }
+</style>

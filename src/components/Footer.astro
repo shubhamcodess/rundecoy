@@ -1,0 +1,85 @@
+---
+import Logo from "./Logo.astro";
+import { brand } from "../brand";
+
+const base = import.meta.env.BASE_URL;
+const cols = [
+  { title: "Product", links: [["Overview", `${base}#product`], ["Twins", `${base}#twins`], ["Security", `${base}#security`], ["Pricing", `${base}#pricing`]] },
+  { title: "Get started", links: [["Install", `${base}docs/install`], ["Docs", `${base}docs`], ["Book a demo", `${base}demo`]] },
+  { title: "Company", links: [["Contact", `${base}demo`], ["Privacy", `${base}#privacy`], ["Terms", `${base}#terms`]] },
+];
+---
+
+<footer class="footer">
+  <div class="container grid">
+    <div class="about">
+      <Logo />
+      <p>{brand.tagline}</p>
+      <p class="muted">Self-hosted. No telemetry.{brand.labs && ` ${brand.labs}.`}</p>
+    </div>
+    {
+      cols.map((c) => (
+        <div>
+          <p class="eyebrow">{c.title}</p>
+          <ul>
+            {c.links.map(([label, href]) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="container legal">© {new Date().getFullYear()} {brand.name}</div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
+    padding: 56px 0 32px;
+    font-size: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 40px;
+  }
+  .about p {
+    margin: 14px 0 0;
+    color: var(--text-2);
+    max-width: 30ch;
+  }
+  .about .muted {
+    color: var(--text-3);
+  }
+  ul {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  ul a {
+    color: var(--text-2);
+    transition: color 250ms var(--ease);
+  }
+  ul a:hover {
+    color: var(--text);
+  }
+  .legal {
+    margin-top: 48px;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

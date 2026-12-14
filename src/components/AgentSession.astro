@@ -1,0 +1,595 @@
+---
+// A support agent's session told step by step; each tool call gets Decoy's verdict:
+// allowed, held for a person's approval, blocked by policy, or answered by a twin.
+---
+
+<article class="as" data-as data-mode="live">
+  <header class="asHead">
+    <div class="who">
+      <span class="avatar" aria-hidden="true">SC</span>
+      <div>
+        <p class="name">support-copilot</p>
+        <p class="sub">Ticket #4821 · Double charge</p>
+      </div>
+    </div>
+    <div class="asSeg" role="radiogroup" aria-label="Where calls go">
+      <button type="button" role="radio" aria-checked="true" data-mode="live">Live tools</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="twin">Twins</button>
+    </div>
+  </header>
+
+  <div class="asBody">
+    <ol class="asList" data-list aria-live="off">
+      <li class="skelStep" aria-hidden="true"><span></span><span></span></li>
+      <li class="skelCall" aria-hidden="true"><span></span><span></span></li>
+      <li class="skelCall" aria-hidden="true"><span></span><span></span></li>
+    </ol>
+  </div>
+
+  <footer class="asFoot">
+    <p class="counts">
+      <span><b data-count="calls">0</b> calls</span>
+      <span><b data-count="held">0</b> approved</span>
+      <span><b data-count="blocked">0</b> blocked</span>
+    </p>
+    <button type="button" class="replay" data-replay>
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"
+        ><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8M2.5 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.4"
+          stroke-linecap="round" stroke-linejoin="round"></path></svg
+      >
+      Replay
+    </button>
+  </footer>
+</article>
+
+<script>
+  type Verdict = "allow" | "approve" | "block";
+  type Step =
+    | { say: string }
+    | { tool: string; fn: string; args: string; verdict: Verdict; ms?: number; note?: string };
+
+  const story: Step[] = [
+    { say: "Customer reports a double charge. Looking them up." },
+    { tool: "Stripe", fn: "get_customer", args: 'id: "cus_9F2Lq"', verdict: "allow", ms: 38 },
+    { tool: "Postgres", fn: "query", args: "orders where customer = $1", verdict: "allow", ms: 52 },
+    { say: "Two identical charges on Dec 12. Refunding one." },
+    { tool: "Stripe", fn: "create_refund", args: 'charge: "ch_3Pq8", amount: "$1,240.00"', verdict: "approve", ms: 212 },
+    { tool: "Slack", fn: "post_message", args: 'channel: "#support"', verdict: "allow", ms: 64 },
+    { say: "Removing the duplicate account in the CRM." },
+    { tool: "Salesforce", fn: "delete_account", args: 'id: "0018Z00002Xk"', verdict: "block", note: "crm-no-delete" },
+    { say: "Not allowed to delete. Filing it for the team instead." },
+    { tool: "Linear", fn: "create_issue", args: 'team: "Billing"', verdict: "allow", ms: 71 },
+  ];
+
+  const root = document.querySelector<HTMLElement>("[data-as]")!;
+  const list = root.querySelector<HTMLOListElement>("[data-list]")!;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let mode: "live" | "twin" = "live";
+  let run = 0;
+  let visible = true;
+  const counts = { calls: 0, held: 0, blocked: 0 };
+
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const until = async (id: number) => {
+    while (!visible || document.hidden) await new Promise((r) => setTimeout(r, 250));
+    return id === run;
+  };
+  const h = (tag: string, cls: string, text?: string) => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const icon = {
+    check: '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" width="12" height="12"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.6"/></svg>',
+    hand: '<svg viewBox="0 0 16 16" width="12" height="12"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 5v3.4l2 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    twin: '<svg viewBox="0 0 16 16" width="12" height="12"><rect x="2.5" y="2.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1.6"/></svg>',
+  };
+
+  function setCount(k: keyof typeof counts, v: number) {
+    counts[k] = v;
+    root.querySelector(`[data-count=${k}]`)!.textContent = String(v);
+  }
+
+  function follow() {
+    const body = list.parentElement!;
+    body.scrollTo({ top: body.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  function append(n: HTMLElement) {
+    list.querySelector(".skelStep, .skelCall")?.remove();
+    list.append(n);
+    requestAnimationFrame(() => n.classList.add("in"));
+    follow();
+  }
+
+  function verdictRow(kind: string, html: string, text: string, ms?: string) {
+    const v = h("div", `verdict ${kind}`);
+    v.innerHTML = `<span class="vIcon">${html}</span>`;
+    v.append(h("span", "vText", text));
+    if (ms) v.append(h("span", "vMs", ms));
+    return v;
+  }
+
+  async function play(id: number) {
+    for (const step of story) {
+      if (!(await until(id))) return;
+      if ("say" in step) {
+        append(h("li", "say", step.say));
+        await sleep(1100);
+        continue;
+      }
+      const twin = mode === "twin";
+      const li = h("li", "call");
+      const top = h("div", "callTop");
+      const glyph = h("span", "glyph", step.tool[0]);
+      const fn = h("code", "fn");
+      fn.append(h("span", "ns", `${step.tool.toLowerCase()}.`), step.fn);
+      top.append(glyph, fn);
+      li.append(top, h("code", "args", step.args));
+      const slot = h("div", "slot");
+      slot.append(h("span", "pending"));
+      li.append(slot);
+      append(li);
+      setCount("calls", counts.calls + 1);
+      await sleep(900);
+      if (!(await until(id))) return;
+
+      let v: HTMLElement;
+      if (step.verdict === "block") {
+        v = verdictRow("block", icon.stop, `Blocked by policy ${step.note}`);
+        setCount("blocked", counts.blocked + 1);
+      } else if (twin) {
+        v = verdictRow("twin", icon.twin, step.verdict === "approve" ? "Twin answered · no money moved" : "Twin answered", `${3 + (counts.calls % 4)} ms`);
+      } else if (step.verdict === "approve") {
+        const card = h("div", "approval");
+        card.innerHTML = `<div class="apHead"><span class="vIcon">${icon.hand}</span><span>Needs approval</span></div>`;
+        card.append(h("p", "apText", "Refund $1,240.00 to Jordan Lee"));
+        const actions = h("div", "apActions");
+        const deny = h("span", "apBtn", "Deny");
+        const ok = h("span", "apBtn primary", "Approve");
+        actions.append(deny, ok);
+        card.append(actions);
+        slot.replaceChildren(card);
+        requestAnimationFrame(() => card.classList.add("in"));
+        follow();
+        await sleep(1700);
+        if (!(await until(id))) return;
+        ok.classList.add("pressed");
+        await sleep(450);
+        v = verdictRow("allow", icon.check, "Approved by Maya Chen in Slack", `${step.ms} ms`);
+        setCount("held", counts.held + 1);
+      } else {
+        v = verdictRow("allow", icon.check, "Allowed", `${step.ms} ms`);
+      }
+      slot.replaceChildren(v);
+      requestAnimationFrame(() => v.classList.add("in"));
+      follow();
+      await sleep(step.verdict === "allow" ? 700 : 1400);
+    }
+    await sleep(3500);
+    if (id === run) restart();
+  }
+
+  function restart() {
+    run += 1;
+    list.replaceChildren();
+    for (const k of Object.keys(counts) as (keyof typeof counts)[]) setCount(k, 0);
+    void play(run);
+  }
+
+  for (const b of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
+    b.addEventListener("click", () => {
+      if (b.dataset.mode === mode) return;
+      mode = b.dataset.mode as "live" | "twin";
+      root.dataset.mode = mode;
+      for (const o of root.querySelectorAll("[data-mode]")) o.setAttribute("aria-checked", String(o === b));
+      restart();
+    });
+  }
+  root.querySelector("[data-replay]")!.addEventListener("click", restart);
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+  setTimeout(() => void play(run), reduce ? 0 : 600);
+</script>
+
+<style is:global>
+  .as {
+    --card-pad: 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .asHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px var(--card-pad);
+    border-bottom: 1px solid var(--line);
+  }
+  .as .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .as .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    font: 600 12px var(--font);
+    letter-spacing: 0.02em;
+  }
+  .as .name,
+  .as .sub {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .as .name {
+    font: 500 14px var(--mono);
+    letter-spacing: -0.01em;
+  }
+  .as .sub {
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  .asSeg {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .asSeg button {
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--text-2);
+    font: 500 12.5px var(--font);
+    cursor: pointer;
+    transition:
+      background 350ms var(--ease),
+      color 350ms var(--ease),
+      box-shadow 350ms var(--ease);
+  }
+  .asSeg button[aria-checked="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 8%),
+      inset 0 0 0 1px var(--line);
+  }
+  .as[data-mode="twin"] .asSeg button[data-mode="twin"] {
+    color: var(--accent);
+  }
+
+  .asBody {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 44px, #000 calc(100% - 12px), transparent 100%);
+  }
+  .asList {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 44px var(--card-pad) 22px;
+    list-style: none;
+  }
+  .asList > li {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 600ms var(--ease),
+      transform 600ms var(--ease);
+  }
+  .asList > li.in,
+  .asList > .skelStep,
+  .asList > .skelCall {
+    opacity: 1;
+    transform: none;
+  }
+
+  .as .say {
+    max-width: 46ch;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .as .call {
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .as .callTop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 0;
+  }
+  .as .glyph {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text-2);
+    font: 600 11px var(--font);
+  }
+  .as[data-mode="twin"] .glyph {
+    box-shadow: none;
+    outline: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+    outline-offset: -1.5px;
+    color: var(--accent);
+  }
+  .as .fn {
+    font: 500 13px var(--mono);
+    color: var(--text);
+  }
+  .as .ns {
+    color: var(--text-3);
+  }
+  .as .args {
+    display: block;
+    overflow: hidden;
+    padding: 4px 14px 12px 46px;
+    color: var(--text-3);
+    font: 400 12px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .as .slot {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  .as .pending {
+    display: block;
+    width: 38%;
+    height: 8px;
+    margin: 5px 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--text) 6%, transparent) 30%,
+      color-mix(in srgb, var(--text) 12%, transparent) 50%,
+      color-mix(in srgb, var(--text) 6%, transparent) 70%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  .as .verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 500ms var(--ease),
+      transform 500ms var(--ease);
+  }
+  .as .verdict.in {
+    opacity: 1;
+    transform: none;
+  }
+  .as .vIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+  .as .vText {
+    color: var(--text);
+  }
+  .as .vMs {
+    margin-left: auto;
+    color: var(--text-3);
+    font: 400 12px var(--mono);
+  }
+  .as .allow .vIcon {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: var(--ok);
+  }
+  .as .block .vIcon {
+    background: color-mix(in srgb, var(--danger) 14%, transparent);
+    color: var(--danger);
+  }
+  .as .block .vText {
+    color: var(--text);
+  }
+  .as .twin .vIcon {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .as .approval {
+    display: grid;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+  }
+  .as .approval.in {
+    opacity: 1;
+  }
+  .as .apHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--warn);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .as .apHead .vIcon {
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
+  }
+  .as .apText {
+    margin: 0 0 0 28px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .as .apActions {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 2px 28px;
+  }
+  .as .apBtn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition:
+      transform 250ms var(--ease),
+      background 250ms var(--ease);
+  }
+  .as .apBtn.primary {
+    background: var(--primary-bg);
+    box-shadow: none;
+    color: var(--primary-fg);
+  }
+  .as .apBtn.pressed {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+
+  .as .skelStep,
+  .as .skelCall {
+    display: grid;
+    gap: 10px;
+  }
+  .as .skelCall {
+    padding: 16px 14px;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .as .skelStep span,
+  .as .skelCall span {
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--text) 5%, transparent) 30%,
+      color-mix(in srgb, var(--text) 10%, transparent) 50%,
+      color-mix(in srgb, var(--text) 5%, transparent) 70%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .as .skelStep span:first-child {
+    width: 78%;
+  }
+  .as .skelStep span:last-child {
+    width: 52%;
+  }
+  .as .skelCall span:first-child {
+    width: 46%;
+  }
+  .as .skelCall span:last-child {
+    width: 64%;
+  }
+
+  .asFoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px var(--card-pad);
+    border-top: 1px solid var(--line);
+  }
+  .as .counts {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  .as .counts b {
+    color: var(--text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .as .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-2);
+    font: 500 12.5px var(--font);
+    cursor: pointer;
+    transition:
+      background 300ms var(--ease),
+      color 300ms var(--ease);
+  }
+  .as .replay:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text);
+  }
+  .as .replay:hover svg {
+    animation: spin 700ms var(--ease);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .as {
+      --card-pad: 16px;
+    }
+    .asBody {
+      height: 380px;
+    }
+    .as .sub {
+      display: none;
+    }
+    .as .counts {
+      gap: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .asList > li,
+    .as .verdict,
+    .as .approval {
+      transition: none;
+    }
+  }
+</style>

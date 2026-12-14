@@ -1,0 +1,53 @@
+---
+const clients = ["Claude Code", "Cursor", "VS Code", "Windsurf", "OpenAI Agents SDK", "Any MCP client"];
+---
+
+<section class="container works reveal" aria-label="Works with">
+  <ul>{clients.map((c) => <li class="card">{c}</li>)}</ul>
+  <p>Works with the agents your team already runs.</p>
+</section>
+
+<style>
+  .works {
+    padding-top: clamp(32px, 5vw, 64px);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    place-items: center;
+    height: 84px;
+    padding: 0 12px;
+    color: var(--text-2);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-align: center;
+  }
+  p {
+    margin: 16px 0 0;
+    color: var(--text-3);
+    font-size: 13px;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 520px) {
+    ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    li {
+      height: 64px;
+      font-size: 14px;
+    }
+  }
+</style>

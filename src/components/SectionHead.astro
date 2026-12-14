@@ -1,0 +1,13 @@
+---
+interface Props {
+  strong: string;
+  soft?: string;
+  lead?: string;
+}
+const { strong, soft, lead } = Astro.props;
+---
+
+<div class="sectionHead reveal">
+  <h2>{strong}{soft && <span class="soft"> {soft}</span>}</h2>
+  {lead && <p>{lead}</p>}
+</div>

@@ -1,0 +1,194 @@
+---
+import Logo from "./Logo.astro";
+import Button from "./Button.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { brand } from "../brand";
+
+const base = import.meta.env.BASE_URL;
+const links = [
+  { href: `${base}#product`, label: "Product" },
+  { href: `${base}#twins`, label: "Twins" },
+  { href: `${base}#security`, label: "Security" },
+  { href: `${base}#pricing`, label: "Pricing" },
+  { href: `${base}docs`, label: "Docs" },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="container navRow">
+    <Logo />
+    <nav class="links" aria-label="Main">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <div class="actions">
+      <ThemeToggle />
+      <Button href={`${base}demo`} variant="quiet">Book a demo</Button>
+      <Button href={`${base}docs/install`}>Get started</Button>
+    </div>
+    <div class="mobileTheme"><ThemeToggle /></div>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="sheet" data-menu>
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="sheet" id="sheet" data-sheet>
+    <div class="container">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <div class="sheetActions">
+        <Button href={`${base}docs/install`} size="lg">Get started</Button>
+        <Button href={`${base}demo`} variant="secondary" size="lg">Book a demo</Button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-nav]")!;
+  const menu = document.querySelector<HTMLButtonElement>("[data-menu]")!;
+  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  menu.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    menu.setAttribute("aria-expanded", String(open));
+  });
+  for (const a of document.querySelectorAll("[data-sheet] a")) {
+    a.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menu.setAttribute("aria-expanded", "false");
+    });
+  }
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition:
+      background 400ms var(--ease),
+      border-color 400ms var(--ease);
+  }
+  .nav.scrolled,
+  .nav.open {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom-color: var(--line);
+  }
+  .navRow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .links {
+    display: flex;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .links a {
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  .links a:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .links a {
+    transition: color 250ms var(--ease);
+  }
+  .links a:hover {
+    color: var(--text);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .mobileTheme {
+    display: none;
+    justify-self: end;
+  }
+  .menu {
+    display: none;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .menu span {
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    height: 1.5px;
+    background: var(--text);
+    transition: transform 400ms var(--ease);
+  }
+  .menu span:first-child {
+    top: 15px;
+  }
+  .menu span:last-child {
+    top: 23px;
+  }
+  .open .menu span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+  .open .menu span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+  .sheet {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 500ms var(--ease);
+  }
+  .sheet > div {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet a:not(:global(.btn)) {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 17px;
+  }
+  .sheetActions :global(.btn) {
+    justify-content: space-between;
+  }
+  .sheetActions {
+    display: grid;
+    gap: 10px;
+    padding: 20px 0 24px;
+  }
+  @media (max-width: 860px) {
+    .links,
+    .actions {
+      display: none;
+    }
+    .navRow {
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+    }
+    .menu {
+      display: block;
+      margin-left: 0;
+    }
+    .mobileTheme {
+      display: block;
+    }
+    .open .sheet {
+      grid-template-rows: 1fr;
+    }
+  }
+  @media (min-width: 861px) {
+    .sheet {
+      display: none;
+    }
+  }
+</style>

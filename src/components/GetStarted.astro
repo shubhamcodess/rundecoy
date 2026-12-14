@@ -1,0 +1,195 @@
+---
+import SectionHead from "./SectionHead.astro";
+import CopyCommand from "./CopyCommand.astro";
+import { brand } from "../brand";
+
+const snippet = `{
+  "mcpServers": {
+    "decoy": {
+      "type": "http",
+      "url": "https://decoy.acme.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer \${AGENT_TOKEN}"
+      }
+    }
+  }
+}`;
+---
+
+<section class="section container" id="get-started">
+  <SectionHead
+    strong="Running in minutes."
+    soft="On your own machines."
+    lead="Decoy is self-hosted. Your calls, recordings and secrets stay inside your network."
+  />
+  <div class="steps">
+    <article class="tile step reveal">
+      <div class="screen box">
+        <CopyCommand command={brand.install} />
+        <ul class="out mono">
+          <li><span class="soft">✓</span> Postgres, core and AI worker started</li>
+          <li><span class="soft">✓</span> HTTPS on https://localhost</li>
+          <li><span class="soft">✓</span> Sign-in token saved to .env</li>
+        </ul>
+      </div>
+      <h3><span class="n">1</span>Install</h3>
+      <p>One command sets up Decoy with Docker Compose, including the database and HTTPS.</p>
+    </article>
+
+    <article class="tile step reveal">
+      <div class="screen box form">
+        <p class="lbl">Kind</p>
+        <div class="seg"><i>MCP server</i><i class="on">OpenAPI spec</i><i>HTTP</i></div>
+        <p class="lbl">Spec URL</p>
+        <div class="field mono">https://api.acme.dev/openapi.json</div>
+        <p class="found"><span class="pill ok">118 tools found</span><span class="bar" style="width:30%"></span></p>
+      </div>
+      <h3><span class="n">2</span>Add your tools</h3>
+      <p>Paste an MCP server's URL or command, or an OpenAPI spec. Decoy lists every tool it finds.</p>
+    </article>
+
+    <article class="tile step reveal">
+      <div class="screen box code">
+        <p class="file mono">.mcp.json</p>
+        <pre class="mono">{snippet}</pre>
+      </div>
+      <h3><span class="n">3</span>Point your agents</h3>
+      <p>Give each agent its own token. Claude Code, Cursor and any MCP client connect the same way.</p>
+    </article>
+  </div>
+  <p class="more reveal"><a href={`${import.meta.env.BASE_URL}docs/install`}>Read the install guide →</a></p>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 24px;
+  }
+  .box {
+    min-width: 0;
+    height: 262px;
+    margin: 6px 6px 0;
+    padding: 16px;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  .box :global(.copy) {
+    width: 100%;
+    height: 40px;
+    background: var(--panel);
+    font-size: 11.5px;
+  }
+  .out {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-2);
+    font-size: 11.5px;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 10px 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    font: 500 11px var(--mono);
+  }
+  .step > p {
+    margin: 6px 10px 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .lbl {
+    margin: 0 0 6px;
+    color: var(--text-3);
+    font-size: 11.5px;
+  }
+  .seg {
+    display: inline-flex;
+    margin-bottom: 14px;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--bar);
+  }
+  .seg i {
+    padding: 4px 9px;
+    border-radius: 5px;
+    color: var(--text-3);
+    font-style: normal;
+    font-size: 11.5px;
+  }
+  .seg .on {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--text);
+  }
+  .field {
+    padding: 9px 11px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .found {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 0;
+  }
+  .file {
+    margin: -4px 0 10px;
+    color: var(--text-3);
+    font-size: 11px;
+  }
+  pre {
+    margin: 0;
+    overflow-x: auto;
+    color: var(--text-2);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .more {
+    margin: 22px 0 0;
+    font-size: 14.5px;
+  }
+  .more a {
+    color: var(--text-2);
+    transition: color 250ms var(--ease);
+  }
+  .more a:hover {
+    color: var(--text);
+  }
+  .step {
+    min-width: 0;
+  }
+  @media (max-width: 960px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .box {
+      height: auto;
+    }
+  }
+</style>

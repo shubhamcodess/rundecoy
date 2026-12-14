@@ -1,0 +1,235 @@
+[
+  {
+    "title": "Get started",
+    "pages": [
+      {
+        "title": "Decoy documentation",
+        "path": "index.md"
+      },
+      {
+        "title": "What is Decoy",
+        "path": "what-is-decoy.md"
+      },
+      {
+        "title": "Quickstart",
+        "path": "quickstart.md"
+      },
+      {
+        "title": "Key concepts",
+        "path": "concepts-glossary.md"
+      }
+    ]
+  },
+  {
+    "title": "Concepts",
+    "pages": [
+      {
+        "title": "Architecture",
+        "path": "architecture.md"
+      },
+      {
+        "title": "Security model",
+        "path": "security-model.md"
+      },
+      {
+        "title": "Modules, feature flags and licensing",
+        "path": "modules-flags-licensing.md"
+      }
+    ]
+  },
+  {
+    "title": "Console",
+    "pages": [
+      {
+        "title": "Overview",
+        "path": "overview.md"
+      },
+      {
+        "title": "Calls",
+        "path": "calls.md"
+      },
+      {
+        "title": "Approvals",
+        "path": "approvals.md"
+      },
+      {
+        "title": "Agents",
+        "path": "agents.md"
+      },
+      {
+        "title": "Upstreams",
+        "path": "upstreams.md"
+      },
+      {
+        "title": "Twins",
+        "path": "twins.md"
+      },
+      {
+        "title": "Playground",
+        "path": "playground.md"
+      },
+      {
+        "title": "Secrets",
+        "path": "secrets.md"
+      },
+      {
+        "title": "Settings",
+        "path": "settings.md"
+      }
+    ]
+  },
+  {
+    "title": "Connect agents",
+    "pages": [
+      {
+        "title": "Connect Claude Code",
+        "path": "claude-code.md"
+      },
+      {
+        "title": "Connect generic MCP clients",
+        "path": "generic-mcp-clients.md"
+      },
+      {
+        "title": "Agents that only launch stdio servers",
+        "path": "stdio-clients.md"
+      },
+      {
+        "title": "HTTP twin endpoint",
+        "path": "twin-http-endpoint.md"
+      }
+    ]
+  },
+  {
+    "title": "Twins",
+    "pages": [
+      {
+        "title": "How twins work",
+        "path": "how-twins-work.md"
+      },
+      {
+        "title": "Building a twin from recorded traffic",
+        "path": "building-a-twin.md"
+      },
+      {
+        "title": "Routing an agent to a twin with profiles",
+        "path": "routing-to-a-twin.md"
+      },
+      {
+        "title": "Fault injection",
+        "path": "fault-injection.md"
+      },
+      {
+        "title": "Fidelity",
+        "path": "fidelity.md"
+      }
+    ]
+  },
+  {
+    "title": "Operate",
+    "pages": [
+      {
+        "title": "Approvals and approval channels",
+        "path": "approvals-and-channels.md"
+      },
+      {
+        "title": "Retention, backups and restore",
+        "path": "retention-backups-restore.md"
+      },
+      {
+        "title": "Company sign-in (SSO)",
+        "path": "company-sign-in.md"
+      },
+      {
+        "title": "Secrets and master-key rotation",
+        "path": "secrets-and-master-key-rotation.md"
+      },
+      {
+        "title": "Upgrades",
+        "path": "upgrades.md"
+      },
+      {
+        "title": "Troubleshooting",
+        "path": "troubleshooting.md"
+      },
+      {
+        "title": "Health checks",
+        "path": "health-checks.md"
+      }
+    ]
+  },
+  {
+    "title": "Deploy",
+    "pages": [
+      {
+        "title": "Self-hosted overview",
+        "path": "self-hosted-overview.md"
+      },
+      {
+        "title": "Docker Compose",
+        "path": "docker-compose.md"
+      },
+      {
+        "title": "Images",
+        "path": "images.md"
+      },
+      {
+        "title": "Configuration reference",
+        "path": "configuration-reference.md"
+      },
+      {
+        "title": "Licensing and paid features",
+        "path": "licensing.md"
+      },
+      {
+        "title": "Distribution",
+        "path": "distribution.md"
+      },
+      {
+        "title": "Kubernetes/Helm",
+        "path": "kubernetes-helm.md"
+      }
+    ]
+  },
+  {
+    "title": "Reference",
+    "pages": [
+      {
+        "title": "HTTP API overview",
+        "path": "http-api.md"
+      },
+      {
+        "title": "MCP endpoint reference",
+        "path": "mcp-endpoint.md"
+      },
+      {
+        "title": "CLI reference",
+        "path": "cli.md"
+      },
+      {
+        "title": "Example: release readiness with five MCP servers",
+        "path": "example-release-readiness.md"
+      }
+    ]
+  },
+  {
+    "title": "Develop",
+    "pages": [
+      {
+        "title": "Running locally for contributors",
+        "path": "local-setup.md"
+      },
+      {
+        "title": "Testing",
+        "path": "testing.md"
+      },
+      {
+        "title": "Repository layout",
+        "path": "repository-layout.md"
+      },
+      {
+        "title": "Contributing rules",
+        "path": "contributing.md"
+      }
+    ]
+  }
+]
