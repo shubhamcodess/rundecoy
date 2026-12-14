@@ -1,5 +1,16 @@
 ---
 // Docs search: Pagefind's index (built after `astro build`) behind a ⌘K dialog.
+const base = import.meta.env.BASE_URL;
+// Shown before anything is typed (and when the index can't load, e.g. in `pnpm dev`).
+const starters = [
+  ["Install on your server", "install", "One command, HTTPS and backups"],
+  ["Quickstart", "quickstart", "Sign in, add a tool, connect an agent"],
+  ["Connect Claude Code", "claude-code", "Point an agent at the gateway"],
+  ["Approvals", "approvals", "Hold risky calls for a person"],
+  ["Twins", "twins", "Test agents on stand-ins of your tools"],
+  ["Security model", "security-model", "Secrets, access and isolation"],
+];
+const tryWords = ["approval timeout", "master key", "OpenAPI", "Slack"];
 ---
 
 <button type="button" class="ds-open" data-ds-open>
@@ -17,6 +28,23 @@
     </div>
     <ul class="ds-results" role="listbox" data-ds-results></ul>
     <p class="ds-empty" data-ds-empty hidden></p>
+    <div class="ds-start" data-ds-start>
+      <p class="ds-label">Start here</p>
+      <ul>
+        {
+          starters.map(([title, slug, hint]) => (
+            <li>
+              <a href={`${base}docs/${slug}`}>
+                <strong>{title}</strong>
+                <span>{hint}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ds-label">Try searching</p>
+      <div class="ds-try">{tryWords.map((w) => <button type="button" data-ds-try>{w}</button>)}</div>
+    </div>
   </div>
 </dialog>
 
@@ -28,6 +56,14 @@
   const input = dialog.querySelector<HTMLInputElement>("[data-ds-input]")!;
   const list = dialog.querySelector<HTMLUListElement>("[data-ds-results]")!;
   const empty = dialog.querySelector<HTMLElement>("[data-ds-empty]")!;
+  const start = dialog.querySelector<HTMLElement>("[data-ds-start]")!;
+  for (const b of dialog.querySelectorAll<HTMLButtonElement>("[data-ds-try]")) {
+    b.addEventListener("click", () => {
+      input.value = b.textContent ?? "";
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+  }
   let pagefind: Pagefind | null = null;
   let active = 0;
 
@@ -38,8 +74,7 @@
       const url = `${import.meta.env.BASE_URL}pagefind/pagefind.js`;
       pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
     } catch {
-      empty.textContent = "Search is available on the built site.";
-      empty.hidden = false;
+      pagefind = null; // no index here (e.g. pnpm dev): the starter pages stay on screen
     }
     return pagefind;
   };
@@ -70,7 +105,12 @@
   input.addEventListener("input", async () => {
     const q = input.value.trim();
     const pf = await load();
-    if (!pf) return;
+    start.hidden = Boolean(q && pf);
+    if (!pf) {
+      empty.textContent = q ? "Search isn't available in this preview. Start with one of these pages." : "";
+      empty.hidden = !q;
+      return;
+    }
     if (!q) {
       list.replaceChildren();
       empty.hidden = true;
@@ -219,6 +259,72 @@
     background: none;
     color: var(--text);
     font-weight: 600;
+  }
+  .ds-start[hidden] {
+    display: none;
+  }
+  .ds-start {
+    padding: 6px 6px 12px;
+  }
+  .ds-label {
+    margin: 10px 12px 6px;
+    color: var(--text-3);
+    font: 500 11.5px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ds-start ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ds-start a {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    transition: background 200ms var(--ease);
+  }
+  .ds-start a:hover,
+  .ds-start a:focus-visible {
+    background: var(--tile);
+  }
+  .ds-start strong {
+    font-weight: 500;
+    font-size: 14.5px;
+  }
+  .ds-start span {
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .ds-try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .ds-try button {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ds-try button:hover {
+    color: var(--text);
+    border-color: var(--text-3);
+  }
+  @media (max-width: 560px) {
+    .ds-start ul {
+      grid-template-columns: 1fr;
+    }
   }
   .ds-empty {
     margin: 0;

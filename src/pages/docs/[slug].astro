@@ -181,6 +181,8 @@ const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
     gap: 56px;
     align-items: start;
     padding-top: 40px;
+    /* Room before the footer, so the sticky sidebar and the pager never butt against it. */
+    padding-bottom: clamp(96px, 10vw, 144px);
   }
   .side,
   .toc {
