@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { sections } from "../../docs/nav";
 import DocsSearch from "../../components/DocsSearch.astro";
+import { noDash } from "../../text";
 
 export async function getStaticPaths() {
   const pages = [...(await getCollection("site")), ...(await getCollection("guide"))];
@@ -22,7 +23,7 @@ const toc = headings.filter((h) => h.depth === 2);
 const current = sections.find((s) => s.pages.some((p) => p.slug === slug));
 ---
 
-<Base title={`${page.data.title} — Docs`} description={page.data.summary}>
+<Base title={`${noDash(page.data.title)} · Docs`} description={page.data.summary && noDash(page.data.summary)}>
   <div class="container docs">
     <aside class="side">
       <div class="search"><DocsSearch /></div>

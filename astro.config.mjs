@@ -22,6 +22,23 @@ function guideLinks() {
   return (tree) => walk(tree);
 }
 
+// The site uses no em dashes: in guide text, "**Term** — text" becomes "Term: text", other
+// " — " asides become commas, and a lone "—" (an empty table cell) becomes "None".
+function noEmDash() {
+  const walk = (node) => {
+    node.children?.forEach((child, i) => {
+      if (child.type === "text" && child.value.includes("—")) {
+        const prev = node.children[i - 1];
+        let v = child.value;
+        if (v.trim() === "—") v = v.replace("—", "None");
+        if (prev?.type === "element" && prev.tagName === "strong") v = v.replace(/^\s*—\s*/, ": ");
+        child.value = v.replace(/\s*—\s*/g, ", ");
+      } else if (child.type === "element" && child.tagName !== "code" && child.tagName !== "pre") walk(child);
+    });
+  };
+  return (tree) => walk(tree);
+}
+
 export default defineConfig({
   // The public address; sitemap, canonical links and llms.txt use it. Set SITE_URL when deploying.
   site: process.env.SITE_URL ?? "http://localhost:4321",
@@ -29,7 +46,7 @@ export default defineConfig({
   server: { port: 4321 },
   devToolbar: { enabled: false },
   markdown: {
-    rehypePlugins: [guideLinks],
+    rehypePlugins: [guideLinks, noEmDash],
     // Mermaid blocks stay plain so the docs page can draw them as diagrams.
     syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid"] },
     shikiConfig: { themes: { light: "github-light", dark: "github-dark-dimmed" }, wrap: false },

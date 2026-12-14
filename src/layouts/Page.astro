@@ -13,7 +13,7 @@ const { title, description, updated } = Astro.props;
 <Base title={title} description={description}>
   <article class="container page">
     <header>
-      <h1>{title.split(" — ")[0]}</h1>
+      <h1>{title.split(" · ")[0]}</h1>
       <p class="lead">{description}</p>
       {updated && <p class="updated">Last updated {updated}</p>}
     </header>

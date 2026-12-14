@@ -180,7 +180,7 @@
     li.querySelector(".who")!.textContent = agent;
     li.querySelector(".what")!.textContent = `${tool.toLowerCase()}.${fn}`;
     li.querySelector(".out")!.append(label);
-    li.querySelector(".ms")!.textContent = ms === null ? "—" : `${ms} ms`;
+    li.querySelector(".ms")!.textContent = ms === null ? "n/a" : `${ms} ms`;
     log.prepend(li);
     requestAnimationFrame(() => li.classList.add("in"));
     while (log.children.length > 4) (log.querySelector(".skel:last-of-type") ?? log.lastElementChild)!.remove();

@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { sections } from "./docs/nav";
+import { noDash } from "./text";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const abs = (path: string) => new URL(`${base}${path}`, import.meta.env.SITE).href;
@@ -21,7 +22,7 @@ export async function docs() {
   return sections.flatMap((s) =>
     s.pages.flatMap((p) => {
       const e = byId.get(p.slug);
-      return e ? [{ section: s.title, slug: p.slug, title: e.data.title, summary: e.data.summary ?? "", body: e.body ?? "" }] : [];
+      return e ? [{ section: s.title, slug: p.slug, title: noDash(e.data.title), summary: noDash(e.data.summary ?? ""), body: noDash(e.body ?? "") }] : [];
     }),
   );
 }
