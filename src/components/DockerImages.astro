@@ -1,6 +1,5 @@
 ---
-// "Run the images yourself": one calm row with the image, the pull command and two clear actions.
-import CopyCommand from "./CopyCommand.astro";
+// "Run the images yourself": a calm row pointing to the setup guide. Image names live in the docs.
 import { dockerIcon } from "../docker-icon";
 import { brand } from "../brand";
 
@@ -17,15 +16,10 @@ const base = import.meta.env.BASE_URL;
       <p class="dkSub">Same images as the installer, amd64 and arm64.</p>
     </div>
   </div>
-  <div class="dkCmd"><CopyCommand command={`docker pull ${brand.images}/core:latest`} /></div>
   <div class="dkActions">
     <a class="dkBtn" href={`${base}docs/docker-images`}>
-      Setup guide
+      Run the Docker images yourself
       <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8h8M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-    </a>
-    <a class="dkLink" href={brand.imageVersions} target="_blank" rel="noopener">
-      All versions
-      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     </a>
   </div>
 </div>
@@ -33,7 +27,7 @@ const base = import.meta.env.BASE_URL;
 <style>
   .dk {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 24px;
     margin-top: 16px;
@@ -71,13 +65,6 @@ const base = import.meta.env.BASE_URL;
     color: var(--text-2);
     font: 500 11.5px var(--mono);
   }
-  .dkCmd :global(.copy) {
-    display: flex;
-    width: 100%;
-  }
-  .dkCmd :global(.copy code) {
-    flex: 1;
-  }
   .dkSub {
     margin: 2px 0 0;
     color: var(--text-3);
@@ -105,31 +92,6 @@ const base = import.meta.env.BASE_URL;
   .dkBtn:hover {
     box-shadow: inset 0 0 0 1px var(--text-3);
   }
-  .dkLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--text-2);
-    font-size: 14px;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 4px;
-    transition: color 250ms var(--ease);
-  }
-  .dkLink:hover {
-    color: var(--text);
-    text-decoration-color: currentColor;
-  }
-  @media (max-width: 1100px) {
-    .dk {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .dkCmd {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-  }
   @media (max-width: 640px) {
     .dk {
       grid-template-columns: 1fr;
@@ -138,13 +100,10 @@ const base = import.meta.env.BASE_URL;
     .dkWho {
       align-items: flex-start;
     }
-    .dkCmd,
-    .dkActions {
-      grid-column: auto;
-      grid-row: auto;
-    }
-    .dkCmd {
-      overflow-x: auto;
+    .dkBtn {
+      justify-content: space-between;
+      width: 100%;
+      white-space: normal;
     }
   }
 </style>

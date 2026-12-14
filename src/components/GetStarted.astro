@@ -3,6 +3,7 @@ import SectionHead from "./SectionHead.astro";
 import CopyCommand from "./CopyCommand.astro";
 import { brand } from "../brand";
 import DockerImages from "./DockerImages.astro";
+import Button from "./Button.astro";
 
 const snippet = `{
   "mcpServers": {
@@ -59,7 +60,7 @@ const snippet = `{
     </article>
   </div>
   <DockerImages />
-  <p class="more reveal"><a href={`${import.meta.env.BASE_URL}docs/install`}>Read the install guide →</a></p>
+  <div class="more reveal"><Button href={`${import.meta.env.BASE_URL}docs/install`} variant="secondary">Read the full installation guide</Button></div>
 </section>
 
 <style>
@@ -173,15 +174,9 @@ const snippet = `{
     line-height: 1.6;
   }
   .more {
-    margin: 22px 0 0;
-    font-size: 14.5px;
-  }
-  .more a {
-    color: var(--text-2);
-    transition: color 250ms var(--ease);
-  }
-  .more a:hover {
-    color: var(--text);
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 0;
   }
   .step {
     min-width: 0;
