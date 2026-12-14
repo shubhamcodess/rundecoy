@@ -7,7 +7,13 @@ const hiddenPages = new Set(["distribution.md", "repository-layout.md", "local-s
 export const slugOf = (path: string) => path.replace(/\.md$/, "");
 
 export const sections = [
-  { title: "Get started", pages: [{ title: "Install on your server", slug: "install" }] },
+  {
+    title: "Get started",
+    pages: [
+      { title: "Install on your server", slug: "install" },
+      { title: "Run the Docker images yourself", slug: "docker-images" },
+    ],
+  },
   ...sidebar
     .filter((s) => !hiddenSections.has(s.title))
     .map((s) => ({

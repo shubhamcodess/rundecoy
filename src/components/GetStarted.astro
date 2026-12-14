@@ -2,6 +2,7 @@
 import SectionHead from "./SectionHead.astro";
 import CopyCommand from "./CopyCommand.astro";
 import { brand } from "../brand";
+import DockerImages from "./DockerImages.astro";
 
 const snippet = `{
   "mcpServers": {
@@ -57,6 +58,7 @@ const snippet = `{
       <p>Give each agent its own token. Claude Code, Cursor and any MCP client connect the same way.</p>
     </article>
   </div>
+  <DockerImages />
   <p class="more reveal"><a href={`${import.meta.env.BASE_URL}docs/install`}>Read the install guide →</a></p>
 </section>
 

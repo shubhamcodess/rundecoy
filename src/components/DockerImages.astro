@@ -1,0 +1,105 @@
+---
+// "Run the images yourself": the published Docker images, newest version, and where older ones live.
+import { siDocker } from "simple-icons";
+import CopyCommand from "./CopyCommand.astro";
+import { brand } from "../brand";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="tile dk reveal">
+  <div class="dkLeft">
+    <a class="dkBtn" href={brand.imageVersions} target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={siDocker.path} fill="#1D63ED"></path></svg>
+      <span>
+        <strong>Docker images</strong>
+        <small>{brand.images}/core · ai-worker</small>
+      </span>
+      <em>latest · {brand.version}</em>
+    </a>
+    <p class="dkLinks">
+      <a href={`${base}docs/docker-images`}>Set them up by hand →</a>
+      <a href={brand.imageVersions} target="_blank" rel="noopener">All versions</a>
+      <a href={brand.releases} target="_blank" rel="noopener">Release history</a>
+    </p>
+  </div>
+  <div class="dkRight">
+    <p>Prefer to run the images yourself? The same images the installer uses, for amd64 and arm64.</p>
+    <CopyCommand command={`docker pull ${brand.images}/core:latest`} />
+  </div>
+</div>
+
+<style>
+  .dk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px 32px;
+    align-items: center;
+    margin-top: 16px;
+    padding: 24px;
+  }
+  .dkBtn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: box-shadow 250ms var(--ease);
+  }
+  .dkBtn:hover {
+    box-shadow: inset 0 0 0 1px var(--text-3);
+  }
+  .dkBtn span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .dkBtn strong {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .dkBtn small {
+    overflow: hidden;
+    color: var(--text-3);
+    font: 12px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dkBtn em {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--tile);
+    color: var(--text-2);
+    font: 500 12px var(--mono);
+    font-style: normal;
+  }
+  .dkLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 14px 0 0 4px;
+    font-size: 14px;
+  }
+  .dkLinks a {
+    color: var(--text-2);
+    transition: color 250ms var(--ease);
+  }
+  .dkLinks a:first-child,
+  .dkLinks a:hover {
+    color: var(--text);
+  }
+  .dkRight p {
+    margin: 0 0 12px;
+    color: var(--text-2);
+    font-size: 14.5px;
+  }
+  @media (max-width: 900px) {
+    .dk {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

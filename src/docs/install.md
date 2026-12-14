@@ -91,15 +91,10 @@ tokens. From here you can add [approvals](approvals.md), switch on Safe Mode in 
 
 ## Manual setup
 
-Prefer to run Compose yourself? Download the files from the
-[latest release](https://github.com/shubhamcodess/trydecoy/releases/latest) (`compose.yaml`,
-`Caddyfile`, `initdb.sh`), fill in `.env` as described in [Docker Compose](docker-compose.md),
-then:
-
-```bash
-docker compose pull
-docker compose up -d
-```
+Prefer not to run the installer? The same images are published on GitHub Container Registry
+(`ghcr.io/shubhamcodess/core` and `ai-worker`, tags `latest` and each `vX.Y.Z`).
+[Run the Docker images yourself](docker-images.md) covers pulling them, setting up Compose by
+hand, using your own Postgres or proxy, and installing without internet access.
 
 ## Upgrade
 

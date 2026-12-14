@@ -16,6 +16,7 @@ each call, and lets you test agents on verified twins of your tools before they 
 [![Join the beta](https://img.shields.io/badge/join%20the%20beta-%E2%86%92-efefeb?style=for-the-badge&labelColor=161615)](https://cal.com/shubham-prakash-0x6uz1)
 [![Docs](https://img.shields.io/badge/docs-read-efefeb?style=for-the-badge&labelColor=161615)](guide/index.md)
 [![Install](https://img.shields.io/badge/install-one%20command-efefeb?style=for-the-badge&labelColor=161615)](src/docs/install.md)
+[![Docker images](https://img.shields.io/badge/docker-v0.1.0%20%C2%B7%20latest-1D63ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=161615)](src/docs/docker-images.md)
 
 [Install](src/docs/install.md) · [Docs](guide/index.md) · [Book a demo](https://cal.com/shubham-prakash-0x6uz1) · [Security](#security-and-privacy) · [Releases](https://github.com/shubhamcodess/trydecoy/releases)
 
@@ -92,6 +93,23 @@ address and your sign-in token. Run it again to upgrade. Then
 
 Works with any MCP client: Claude Code, Cursor, VS Code, Windsurf, the OpenAI Agents SDK and your own.
 
+### Or run the Docker images yourself
+
+[![core](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fcore-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/core)
+[![ai-worker](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fai--worker-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/ai-worker)
+
+```bash
+docker pull ghcr.io/shubhamcodess/core:latest
+docker pull ghcr.io/shubhamcodess/ai-worker:latest
+```
+
+The same images the installer uses, for amd64 and arm64. Pull `latest`, or pin a version
+(`v0.1.0`) for production; every release keeps its tag. Setting them up by hand, with your own
+Postgres or proxy, or without internet access:
+**[Run the Docker images yourself](src/docs/docker-images.md)** ·
+[all versions](https://github.com/users/shubhamcodess/packages/container/package/core) ·
+[release history](https://github.com/shubhamcodess/trydecoy/releases)
+
 ## Private beta
 
 We are onboarding a few solution teams at a time.
@@ -100,7 +118,8 @@ We are onboarding a few solution teams at a time.
 |---|---|
 | **What you get** | Help installing it on your servers, a direct line to the engineers building it, and a say in what comes next. |
 | **Cost** | Free during the beta. Individuals and small teams stay free afterwards; enterprise is by agreement. |
-| **Runs on** | Docker Compose on one Linux server or Mac (amd64 and arm64). Kubernetes and air-gapped installs on request. |
+| **Runs on** | Docker Compose on one Linux server or Mac (amd64 and arm64), with the installer or [the images by hand](src/docs/docker-images.md). |
+| **Enterprise** | We deploy it with you: Kubernetes and high availability, air-gapped installs, your own Postgres, proxy, Vault and identity provider. |
 | **Sign-in** | An operator token, or your company's identity provider over OIDC (Okta, Entra ID, Google). |
 | **Status** | Beta: features and APIs may change between releases. Upgrades keep your keys and data; take a backup first. |
 | **Support** | Shared channel with the team during the beta; replies within one business day. |
@@ -123,6 +142,7 @@ Found a vulnerability? Please report it privately through a
 | Start here | Run it | Use it |
 |---|---|---|
 | [What is Decoy](guide/what-is-decoy.md) | [Install on your server](src/docs/install.md) | [Agents](guide/agents.md) |
+| [Release history](https://github.com/shubhamcodess/trydecoy/releases) | [Run the Docker images yourself](src/docs/docker-images.md) | [Playground](guide/playground.md) |
 | [Quickstart](guide/quickstart.md) | [Docker Compose](guide/docker-compose.md) | [Upstreams](guide/upstreams.md) |
 | [Key concepts](guide/concepts-glossary.md) | [Upgrades](guide/upgrades.md) | [Approvals](guide/approvals.md) |
 | [Architecture](guide/architecture.md) | [Backups and restore](guide/retention-backups-restore.md) | [Twins](guide/twins.md) |
