@@ -1,0 +1,61 @@
+# Builds the site and publishes it to GitHub Pages.
+# Off until you turn it on: it runs only by hand (Actions → Deploy to GitHub Pages → Run workflow)
+# and only when the repository variable DEPLOY_GITHUB_PAGES is "true".
+# Settings → Pages → Source must be "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Public address (e.g. https://shubhamcodess.github.io or https://example.com)
+        required: true
+        default: https://shubhamcodess.github.io
+      base:
+        description: Path the site lives under ("/trydecoy/" on github.io, "/" on a custom domain)
+        required: true
+        default: /trydecoy/
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.DEPLOY_GITHUB_PAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+          SITE_BASE: ${{ inputs.base }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
