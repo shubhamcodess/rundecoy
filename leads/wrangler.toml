@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # A PRIVATE repository: issues hold visitors' names and work emails.
-LEADS_REPO = "shubhamcodess/trydecoy-leads"
+LEADS_REPO = "shubhamcodess/rundecoy-leads"
 ALLOWED_ORIGINS = "http://localhost:4321"
 
 # Five requests a minute per visitor IP.

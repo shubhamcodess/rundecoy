@@ -13,7 +13,7 @@ function guideLinks() {
       const href = child.type === "element" && child.tagName === "a" ? child.properties?.href : null;
       if (typeof href !== "string" || /^[a-z]+:|^#|^\/\//.test(href)) return [child];
       if (href.startsWith("/")) {
-        // Site-absolute links follow the base path (e.g. /trydecoy/ on GitHub Pages).
+        // Site-absolute links follow the base path (e.g. /rundecoy/ on GitHub Pages).
         child.properties.href = `${base.replace(/\/$/, "")}${href}`;
         return [child];
       }

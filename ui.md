@@ -1,7 +1,7 @@
 # Product site: research and build plan
 
 Status: plan, written 2026-12-14. Nothing built yet. This folder (`site/`) moves to a new
-public repository (`trydecoy`) once it exists; build nothing here that depends on the core
+public repository (`rundecoy`) once it exists; build nothing here that depends on the core
 repository.
 
 "Decoy" is still a working name. Every place the name, domain, tagline or logo appears reads
@@ -175,11 +175,11 @@ Composites
 
 ---
 
-## 7. Stack and repository (`trydecoy`)
+## 7. Stack and repository (`rundecoy`)
 
 - **Astro** (static output, perfect for GitHub Pages) with a few React islands only where interactive (FlowDiagram toggle, CodeBlock tabs, DemoForm). Plain CSS modules with tokens; no Tailwind needed, though Tailwind v4 is fine if preferred for speed.
 - Shiki for code, `motion` for the few JS animations, Astro image pipeline for AVIF.
-- Deploy: GitHub Actions → Pages (in the public repo Actions are fine; the private-repo "local CI" rule doesn't apply). Domain: later; build for `<user>.github.io/trydecoy` with a configurable base path.
+- Deploy: GitHub Actions → Pages (in the public repo Actions are fine; the private-repo "local CI" rule doesn't apply). Domain: later; build for `<user>.github.io/rundecoy` with a configurable base path.
 - **Closed source.** The public repo holds only the site and distribution files (releases, images, install scripts), never core source. It may later sit under the user's Labs umbrella, so the footer shows a "A … Labs product" slot in `brand.ts`, empty for now.
 - The same public repo can carry the distribution side:
   - **GitHub Releases** for the desktop app builds and the CLI.
@@ -224,7 +224,7 @@ Display 600, tracking −0.02em. Logo work happens last, after the page exists.
 4. Bento See / Control; TwinCompare + ReplayTimeline.
 5. Deploy, Security, Numbers, Pricing, FAQ, CTA band.
 6. DemoForm + `/demo`; reduced-motion pass; 320 px pass; Lighthouse.
-7. Logo (direction C), favicon, OG image. Move `site/` to `trydecoy`, enable Pages.
+7. Logo (direction C), favicon, OG image. Move `site/` to `rundecoy`, enable Pages.
 
 Decided 2026-12-14: Individual and Small team free, Enterprise contact us; Formspree for
 the form; closed source (GitHub CTA points to releases, not code; FAQ says "closed source,

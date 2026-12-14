@@ -20,13 +20,13 @@ Postgres, HTTPS and daily backups with Docker Compose. Nothing is sent to us.
 ## 1. Run the installer
 
 ```bash
-curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/shubhamcodess/rundecoy/releases/latest/download/install.sh | sh
 ```
 
 For a real domain with a certificate from Let's Encrypt:
 
 ```bash
-curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | DOMAIN=decoy.example.com sh
+curl -fsSL https://github.com/shubhamcodess/rundecoy/releases/latest/download/install.sh | DOMAIN=decoy.example.com sh
 ```
 
 The installer:
@@ -92,7 +92,7 @@ tokens. From here you can add [approvals](approvals.md), switch on Safe Mode in 
 ## Manual setup
 
 Prefer not to run the installer? The same images are published on GitHub Container Registry
-(`ghcr.io/shubhamcodess/core` and `ai-worker`, tags `latest` and each `vX.Y.Z`).
+(`ghcr.io/shubhamcodess/decoy/core` and `ai-worker`, tags `latest` and each `vX.Y.Z`).
 [Run the Docker images yourself](docker-images.md) covers pulling them, setting up Compose by
 hand, using your own Postgres or proxy, and installing without internet access.
 

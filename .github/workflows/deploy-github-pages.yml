@@ -12,9 +12,9 @@ on:
         required: true
         default: https://shubhamcodess.github.io
       base:
-        description: Path the site lives under ("/trydecoy/" on github.io, "/" on a custom domain)
+        description: Path the site lives under ("/rundecoy/" on github.io, "/" on a custom domain)
         required: true
-        default: /trydecoy/
+        default: /rundecoy/
 
 permissions:
   contents: read

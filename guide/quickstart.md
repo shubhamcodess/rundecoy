@@ -18,7 +18,7 @@ what else a real deployment needs.
 ## 2. Start Decoy
 
 ```bash
-curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/shubhamcodess/rundecoy/releases/latest/download/install.sh | sh
 ```
 
 It creates `./decoy`, generates the sign-in token and the master key once (`.env`,

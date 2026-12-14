@@ -18,7 +18,7 @@ each call, and lets you test agents on verified twins of your tools before they 
 [![Install](https://img.shields.io/badge/install-one%20command-efefeb?style=for-the-badge&labelColor=161615)](src/docs/install.md)
 [![Docker images](https://img.shields.io/badge/docker-v0.1.0%20%C2%B7%20latest-1D63ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=161615)](src/docs/docker-images.md)
 
-[Install](src/docs/install.md) · [Docs](guide/index.md) · [Book a demo](https://cal.com/shubham-prakash-0x6uz1) · [Security](#security-and-privacy) · [Releases](https://github.com/shubhamcodess/trydecoy/releases)
+[Install](src/docs/install.md) · [Docs](guide/index.md) · [Book a demo](https://cal.com/shubham-prakash-0x6uz1) · [Security](#security-and-privacy) · [Releases](https://github.com/shubhamcodess/rundecoy/releases)
 
 <br>
 
@@ -78,13 +78,13 @@ Twins are built by the AI worker from recorded calls, with any model you configu
 On a Linux server or a Mac with Docker:
 
 ```bash
-curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/shubhamcodess/rundecoy/releases/latest/download/install.sh | sh
 ```
 
 For a public HTTPS certificate on your own domain:
 
 ```bash
-curl -fsSL https://github.com/shubhamcodess/trydecoy/releases/latest/download/install.sh | DOMAIN=decoy.example.com sh
+curl -fsSL https://github.com/shubhamcodess/rundecoy/releases/latest/download/install.sh | DOMAIN=decoy.example.com sh
 ```
 
 It sets up the gateway, the console, the AI worker, Postgres, HTTPS and daily backups, then prints the
@@ -95,20 +95,20 @@ Works with any MCP client: Claude Code, Cursor, VS Code, Windsurf, the OpenAI Ag
 
 ### Or run the Docker images yourself
 
-[![core](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fcore-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/core)
-[![ai-worker](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fai--worker-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/ai-worker)
+[![core](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fdecoy%2Fcore-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fcore)
+[![ai-worker](https://img.shields.io/badge/ghcr.io%2Fshubhamcodess%2Fdecoy%2Fai--worker-latest%20%C2%B7%20v0.1.0-1D63ED?style=flat-square&logo=docker&logoColor=white&labelColor=161615)](https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fai-worker)
 
 ```bash
-docker pull ghcr.io/shubhamcodess/core:latest
-docker pull ghcr.io/shubhamcodess/ai-worker:latest
+docker pull ghcr.io/shubhamcodess/decoy/core:latest
+docker pull ghcr.io/shubhamcodess/decoy/ai-worker:latest
 ```
 
 The same images the installer uses, for amd64 and arm64. Pull `latest`, or pin a version
 (`v0.1.0`) for production; every release keeps its tag. Setting them up by hand, with your own
 Postgres or proxy, or without internet access:
 **[Run the Docker images yourself](src/docs/docker-images.md)** ·
-[all versions](https://github.com/users/shubhamcodess/packages/container/package/core) ·
-[release history](https://github.com/shubhamcodess/trydecoy/releases)
+[all versions](https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fcore) ·
+[release history](https://github.com/shubhamcodess/rundecoy/releases)
 
 ## Private beta
 
@@ -135,14 +135,14 @@ We are onboarding a few solution teams at a time.
 - **Images** are distroless and run as non-root.
 
 Found a vulnerability? Please report it privately through a
-[security advisory](https://github.com/shubhamcodess/trydecoy/security/advisories/new), not a public issue.
+[security advisory](https://github.com/shubhamcodess/rundecoy/security/advisories/new), not a public issue.
 
 ## Documentation
 
 | Start here | Run it | Use it |
 |---|---|---|
 | [What is Decoy](guide/what-is-decoy.md) | [Install on your server](src/docs/install.md) | [Agents](guide/agents.md) |
-| [Release history](https://github.com/shubhamcodess/trydecoy/releases) | [Run the Docker images yourself](src/docs/docker-images.md) | [Playground](guide/playground.md) |
+| [Release history](https://github.com/shubhamcodess/rundecoy/releases) | [Run the Docker images yourself](src/docs/docker-images.md) | [Playground](guide/playground.md) |
 | [Quickstart](guide/quickstart.md) | [Docker Compose](guide/docker-compose.md) | [Upstreams](guide/upstreams.md) |
 | [Key concepts](guide/concepts-glossary.md) | [Upgrades](guide/upgrades.md) | [Approvals](guide/approvals.md) |
 | [Architecture](guide/architecture.md) | [Backups and restore](guide/retention-backups-restore.md) | [Twins](guide/twins.md) |

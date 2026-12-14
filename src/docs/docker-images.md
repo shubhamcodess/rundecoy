@@ -14,8 +14,8 @@ directly. They are the same images the installer uses.
 
 | Image | What it runs |
 |---|---|
-| `ghcr.io/shubhamcodess/core` | The gateway, the API and the console, in one binary |
-| `ghcr.io/shubhamcodess/ai-worker` | Builds twins and runs model jobs for the core; no ports, no state |
+| `ghcr.io/shubhamcodess/decoy/core` | The gateway, the API and the console, in one binary |
+| `ghcr.io/shubhamcodess/decoy/ai-worker` | Builds twins and runs model jobs for the core; no ports, no state |
 
 Both are built for `linux/amd64` and `linux/arm64`; Docker pulls the one that matches your
 machine. They are distroless, run as a non-root user and carry their version in the
@@ -30,13 +30,13 @@ machine. They are distroless, run as a non-root user and carry their version in 
 
 Every release keeps its tag, so earlier versions stay available.
 
-- [All image versions: core](https://github.com/users/shubhamcodess/packages/container/package/core)
-- [All image versions: ai-worker](https://github.com/users/shubhamcodess/packages/container/package/ai-worker)
-- [Release history and notes](https://github.com/shubhamcodess/trydecoy/releases)
+- [All image versions: core](https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fcore)
+- [All image versions: ai-worker](https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fai-worker)
+- [Release history and notes](https://github.com/shubhamcodess/rundecoy/releases)
 
 ```bash
-docker pull ghcr.io/shubhamcodess/core:latest
-docker pull ghcr.io/shubhamcodess/ai-worker:latest
+docker pull ghcr.io/shubhamcodess/decoy/core:latest
+docker pull ghcr.io/shubhamcodess/decoy/ai-worker:latest
 ```
 
 ## Set it up with Compose
@@ -47,13 +47,13 @@ This is what the installer does, step by step.
 
 ```bash
 mkdir decoy && cd decoy
-base=https://github.com/shubhamcodess/trydecoy/releases/latest/download
+base=https://github.com/shubhamcodess/rundecoy/releases/latest/download
 for f in compose.yaml Caddyfile initdb.sh SHA256SUMS; do curl -fsSLO "$base/$f"; done
 grep -v install.sh SHA256SUMS | sha256sum -c   # each file prints OK (on a Mac: shasum -a 256 -c)
 chmod +x initdb.sh
 ```
 
-For a specific version, use `https://github.com/shubhamcodess/trydecoy/releases/download/v0.1.0`.
+For a specific version, use `https://github.com/shubhamcodess/rundecoy/releases/download/v0.1.0`.
 
 **2. Create the keys and settings.** `.env` holds the sign-in token and database passwords;
 `master.key` encrypts every secret Decoy stores. Keep both private and back them up apart from
@@ -66,7 +66,7 @@ OPERATOR_TOKEN=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 APP_DB_PASSWORD=$(openssl rand -hex 32)
 SITE_ADDRESS=localhost
-IMAGE_PREFIX=ghcr.io/shubhamcodess
+IMAGE_PREFIX=ghcr.io/shubhamcodess/decoy
 VERSION=latest
 EOF
 openssl rand -base64 32 > master.key && chmod 644 master.key
@@ -117,9 +117,9 @@ Point the `ai-worker` at the core with `CORE_URL` and `CORE_TOKEN`. Every settin
 On a machine with access, save both images and the release files, carry them over, then load:
 
 ```bash
-docker pull ghcr.io/shubhamcodess/core:v0.1.0
-docker pull ghcr.io/shubhamcodess/ai-worker:v0.1.0
-docker save ghcr.io/shubhamcodess/core:v0.1.0 ghcr.io/shubhamcodess/ai-worker:v0.1.0 -o decoy-v0.1.0.tar
+docker pull ghcr.io/shubhamcodess/decoy/core:v0.1.0
+docker pull ghcr.io/shubhamcodess/decoy/ai-worker:v0.1.0
+docker save ghcr.io/shubhamcodess/decoy/core:v0.1.0 ghcr.io/shubhamcodess/decoy/ai-worker:v0.1.0 -o decoy-v0.1.0.tar
 # on the offline machine
 docker load -i decoy-v0.1.0.tar
 ```
