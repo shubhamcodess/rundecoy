@@ -22,13 +22,68 @@ const base = import.meta.env.BASE_URL;
       </div>
       <p class="fine reveal">In private beta. Self-hosted, free for individuals and small teams.</p>
     </div>
-    <div class="visual tile reveal">
-      <AgentSession />
+    <div class="stage">
+      <!-- Twin planes: the card (the real tool) floats over its twins, drawn like the logo. -->
+      <svg class="planes" viewBox="0 0 900 600" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+        <path class="p1" d="M450 40 L866 280 L450 520 L34 280 Z"></path>
+        <path class="p2" d="M450 120 L866 360 L450 600 L34 360 Z"></path>
+        <path class="p3" d="M450 200 L866 440 L450 680 L34 440 Z"></path>
+      </svg>
+      <div class="visual tile reveal">
+        <AgentSession />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
+  .hero {
+    overflow: clip;
+  }
+  .stage {
+    position: relative;
+    isolation: isolate;
+  }
+  .stage .visual {
+    position: relative;
+  }
+  .planes {
+    position: absolute;
+    z-index: -1;
+    left: -22%;
+    right: -22%;
+    top: 34%;
+    width: 144%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-width: 1.1;
+    vector-effect: non-scaling-stroke;
+    -webkit-mask-image: radial-gradient(ellipse 60% 46% at 50% 36%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 60% 46% at 50% 36%, #000 55%, transparent 100%);
+    pointer-events: none;
+  }
+  .planes path {
+    vector-effect: non-scaling-stroke;
+  }
+  .p1 {
+    stroke: color-mix(in srgb, var(--text) 16%, transparent);
+  }
+  .p2 {
+    stroke: color-mix(in srgb, var(--text) 24%, transparent);
+    stroke-dasharray: 5 7;
+    stroke-linecap: round;
+  }
+  .p3 {
+    stroke: color-mix(in srgb, var(--text) 18%, transparent);
+    stroke-dasharray: 2 8;
+    stroke-linecap: round;
+  }
+  @media (max-width: 960px) {
+    .planes {
+      display: none;
+    }
+  }
   .hero {
     padding: clamp(48px, 9vh, 112px) 0 64px;
   }
