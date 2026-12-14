@@ -1,105 +1,150 @@
 ---
-// "Run the images yourself": the published Docker images, newest version, and where older ones live.
-import { siDocker } from "simple-icons";
+// "Run the images yourself": one calm row with the image, the pull command and two clear actions.
 import CopyCommand from "./CopyCommand.astro";
+import { dockerIcon } from "../docker-icon";
 import { brand } from "../brand";
 
 const base = import.meta.env.BASE_URL;
 ---
 
 <div class="tile dk reveal">
-  <div class="dkLeft">
-    <a class="dkBtn" href={brand.imageVersions} target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={siDocker.path} fill="#1D63ED"></path></svg>
-      <span>
-        <strong>Docker images</strong>
-        <small>{brand.images}/core · ai-worker</small>
-      </span>
-      <em>latest · {brand.version}</em>
-    </a>
-    <p class="dkLinks">
-      <a href={`${base}docs/docker-images`}>Set them up by hand →</a>
-      <a href={brand.imageVersions} target="_blank" rel="noopener">All versions</a>
-      <a href={brand.releases} target="_blank" rel="noopener">Release history</a>
-    </p>
+  <div class="dkWho">
+    <span class="dkIcon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d={dockerIcon.path} fill={dockerIcon.hex}></path></svg>
+    </span>
+    <div>
+      <p class="dkTitle">Prefer the Docker images? <span class="dkTag">{brand.version}</span></p>
+      <p class="dkSub">Same images as the installer, amd64 and arm64.</p>
+    </div>
   </div>
-  <div class="dkRight">
-    <p>Prefer to run the images yourself? The same images the installer uses, for amd64 and arm64.</p>
-    <CopyCommand command={`docker pull ${brand.images}/core:latest`} />
+  <div class="dkCmd"><CopyCommand command={`docker pull ${brand.images}/core:latest`} /></div>
+  <div class="dkActions">
+    <a class="dkBtn" href={`${base}docs/docker-images`}>
+      Setup guide
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8h8M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
+    <a class="dkLink" href={brand.imageVersions} target="_blank" rel="noopener">
+      All versions
+      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
   </div>
 </div>
 
 <style>
   .dk {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 20px 32px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
+    gap: 24px;
     margin-top: 16px;
-    padding: 24px;
+    padding: 18px 20px;
   }
-  .dkBtn {
+  .dkWho {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 18px;
-    border-radius: 12px;
+    min-width: 0;
+  }
+  .dkIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .dkTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .dkTag {
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-2);
+    font: 500 11.5px var(--mono);
+  }
+  .dkCmd :global(.copy) {
+    display: flex;
+    width: 100%;
+  }
+  .dkCmd :global(.copy code) {
+    flex: 1;
+  }
+  .dkSub {
+    margin: 2px 0 0;
+    color: var(--text-3);
+    font-size: 13.5px;
+  }
+  .dkActions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .dkBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
     background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
     transition: box-shadow 250ms var(--ease);
   }
   .dkBtn:hover {
     box-shadow: inset 0 0 0 1px var(--text-3);
   }
-  .dkBtn span {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-    line-height: 1.35;
-  }
-  .dkBtn strong {
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .dkBtn small {
-    overflow: hidden;
-    color: var(--text-3);
-    font: 12px var(--mono);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .dkBtn em {
-    flex: none;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--tile);
+  .dkLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: var(--text-2);
-    font: 500 12px var(--mono);
-    font-style: normal;
-  }
-  .dkLinks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 14px 0 0 4px;
     font-size: 14px;
-  }
-  .dkLinks a {
-    color: var(--text-2);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
     transition: color 250ms var(--ease);
   }
-  .dkLinks a:first-child,
-  .dkLinks a:hover {
+  .dkLink:hover {
     color: var(--text);
+    text-decoration-color: currentColor;
   }
-  .dkRight p {
-    margin: 0 0 12px;
-    color: var(--text-2);
-    font-size: 14.5px;
+  @media (max-width: 1100px) {
+    .dk {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .dkCmd {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 640px) {
     .dk {
       grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .dkWho {
+      align-items: flex-start;
+    }
+    .dkCmd,
+    .dkActions {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .dkCmd {
+      overflow-x: auto;
     }
   }
 </style>
