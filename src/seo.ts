@@ -10,6 +10,7 @@ export const pages = [
   { path: "/docs/install", title: "Install on your server", summary: "Self-hosted install in one command." },
   { path: "/demo", title: "Book a demo", summary: "A 30-minute walkthrough on your own agents." },
   { path: "/beta", title: "Join the private beta", summary: "Request beta access for your team." },
+  { path: "/explain/twins", title: "Twins, explained", summary: "How a twin is built, checked and served, with uses." },
   { path: "/security", title: "Security", summary: "How credentials, data and access are protected." },
   { path: "/privacy", title: "Privacy", summary: "What this website collects." },
   { path: "/terms", title: "Terms", summary: "Terms for the website and free plans." },

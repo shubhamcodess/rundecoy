@@ -7,7 +7,7 @@ import { brand } from "../brand";
 const base = import.meta.env.BASE_URL;
 const links = [
   { href: `${base}#product`, label: "Product" },
-  { href: `${base}#twins`, label: "Twins" },
+  { href: `${base}explain/twins`, label: "Twins", feature: true },
   { href: `${base}#security`, label: "Security" },
   { href: `${base}#pricing`, label: "Pricing" },
   { href: `${base}docs`, label: "Docs" },
@@ -18,7 +18,18 @@ const links = [
   <div class="container navRow">
     <Logo />
     <nav class="links" aria-label="Main">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      {
+        links.map((l) =>
+          l.feature ? (
+            <a href={l.href} class="feature">
+              <span class="twinMark" aria-hidden="true" />
+              {l.label}
+            </a>
+          ) : (
+            <a href={l.href}>{l.label}</a>
+          ),
+        )
+      }
     </nav>
     <div class="actions">
       <ThemeToggle />
@@ -101,6 +112,36 @@ const links = [
   }
   .links a:hover {
     color: var(--text);
+  }
+  /* Twins is the headline feature: a quiet twin mark and full-strength text, nothing louder. */
+  .links a.feature {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text);
+  }
+  .twinMark {
+    position: relative;
+    width: 15px;
+    height: 14px;
+  }
+  .twinMark::before,
+  .twinMark::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .twinMark::before {
+    left: 0;
+    top: 0;
+    background: var(--text);
+  }
+  .twinMark::after {
+    right: 0;
+    bottom: 0;
+    border: 1px dashed var(--text-3);
   }
   .actions {
     display: flex;

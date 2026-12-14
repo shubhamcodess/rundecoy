@@ -1,4 +1,5 @@
 ---
+import Button from "./Button.astro";
 const steps = [
   ["Recorded", "1,284 calls across 9 tools"],
   ["Compiled", "State model and rules"],
@@ -33,6 +34,7 @@ const spend = [
         prompt. Nothing reaches production.
       </p>
       <p class="fine">Deterministic: the same seed gives the same answers, every run. What the recordings don't cover is flagged, never made up.</p>
+      <p class="learn"><Button href={`${import.meta.env.BASE_URL}explain/twins`} variant="secondary" arrow>How twins work</Button></p>
     </div>
     <div class="stage">
       <div class="screen build" data-build>
@@ -179,6 +181,9 @@ const spend = [
   .copy .h2 {
     font-size: clamp(28px, 3vw, 40px);
     max-width: 16ch;
+  }
+  .learn {
+    margin-top: 28px !important;
   }
   .copy p {
     max-width: 48ch;

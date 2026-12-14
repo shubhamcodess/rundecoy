@@ -1,0 +1,624 @@
+---
+// /explain/twins: the long-form explainer for Decoy's headline feature. Facts follow the twin docs.
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/Button.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import Cta from "../../components/Cta.astro";
+import { brand } from "../../brand";
+
+const base = import.meta.env.BASE_URL;
+const doc = (slug: string) => `${base}docs/${slug}`;
+
+const parts = [
+  ["State schema", "The entities, keys, fields and relations the tool works with."],
+  ["Seed state", "The starting data, so every run begins from the same place."],
+  ["Transitions", "Per-tool rules in Decoy's own language: preconditions, reads, writes, response shape and declared errors."],
+  ["Coverage map", "Which tools and argument shapes are backed by recorded evidence, by the spec alone, or not at all."],
+  ["Fidelity", "Per tool, how many recorded calls the twin answered exactly like the real one."],
+];
+const uses = [
+  ["Test a change before production", "Run the agent against twins of Stripe, GitHub or your own APIs after a prompt, model or code change."],
+  ["Run agents in CI", "Same seed, same answers: an agent's test run is repeatable, so a failing check means something changed."],
+  ["Replay an incident", "Re-run what an agent did against the twin to see why it went wrong, with no side effects."],
+  ["Red-team safely", "Let a prompt try destructive calls on a twin. Nothing reaches real customers or real money."],
+  ["Compare models", "Point two models at the same twins and compare what they do, call for call."],
+  ["Develop without credentials", "Build and demo agents on twins when the real tool is rate-limited, costly or not yet approved."],
+];
+const routes = [
+  ["stripe.get_customer", "twin", "live"],
+  ["stripe.create_refund", "twin", "live"],
+  ["postgres.query", "twin", "live"],
+  ["crm.delete_account", "deny", "deny"],
+];
+const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", "malformed"];
+---
+
+<Base title={`Twins · ${brand.name}`} description="A twin is a deterministic, compiled copy of one of your tools, built from recorded calls and checked against the real responses. Test, replay and red-team agents without touching production.">
+  <section class="container hero">
+    <p class="crumb"><a href={`${base}#twins`}>Product</a> <span>/</span> Twins</p>
+    <h1>A twin of every tool<br /><span class="soft">your agents touch.</span></h1>
+    <p class="lead">
+      A twin is a compiled copy of one of your tools, built from calls Decoy has already recorded and checked against
+      the real responses. Point an agent at twins to test a change, replay an incident or red-team a prompt. Nothing
+      reaches production.
+    </p>
+    <div class="ctas">
+      <Button href={doc("how-twins-work")} size="lg">Read the twin docs</Button>
+      <Button href={`${base}beta`} variant="secondary" size="lg">Join the private beta</Button>
+    </div>
+
+    <div class="tile split reveal">
+      <div class="screen side">
+        <p class="sideHead"><span class="ic">S</span> Live tool <span class="pill">real money, real customers</span></p>
+        <p class="call mono"><span class="soft">stripe.</span>create_refund</p>
+        <p class="args mono">charge: "ch_3Pq8", amount: "$1,240.00"</p>
+        <div class="res"><span class="pill bad">blocked in CI</span><span class="soft">can't test this safely</span></div>
+      </div>
+      <div class="swap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <div class="screen side twin">
+        <p class="sideHead"><span class="ic dashed">S</span> Twin <span class="pill ok">v3 · ready</span></p>
+        <p class="call mono"><span class="soft">stripe.</span>create_refund</p>
+        <p class="args mono">charge: "ch_3Pq8", amount: "$1,240.00"</p>
+        <div class="res"><span class="pill ok">refunded</span><span class="mono soft">re_seed42_0007 · 3 ms</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead strong="Not a model pretending to be your API." soft="A compiled, checked copy." lead="Each twin is a small, declarative program the gateway runs itself. No model is called when your agent uses it." />
+    <div class="parts">
+      {
+        parts.map(([t, d], i) => (
+          <article class="card part reveal">
+            <span class="n mono">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead strong="How a twin is built." soft="Proposed by a model, decided by gates." lead="A model drafts the twin from the tool's definitions and its recorded calls. Deterministic checks decide what is published." />
+    <div class="tile flow reveal">
+      <div class="screen step">
+        <span class="n mono">01</span>
+        <h3>Recorded calls</h3>
+        <p>Up to 5,000 of the tool's real calls, with its approved definitions.</p>
+        <p class="mono meta">1,284 calls · 9 tools</p>
+      </div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="screen step">
+        <span class="n mono">02</span>
+        <h3>Model proposes</h3>
+        <p>The AI worker drafts the schema, seed data and per-tool rules, with any model you configure.</p>
+        <p class="mono meta">your model, e.g. local Ollama</p>
+      </div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="screen step strong">
+        <span class="n mono">03</span>
+        <h3>Gates replay every call</h3>
+        <p>Every recorded call is replayed against the draft. Its answer must match the real one, IDs and timestamps aside.</p>
+        <p class="mono meta">1,281 / 1,284 matched</p>
+      </div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="screen step">
+        <span class="n mono">04</span>
+        <h3>Published</h3>
+        <div class="out">
+          <p><span class="pill ok">covered</span> 8 tools, served by the gateway</p>
+          <p><span class="pill">uncovered</span> refunds.create_dispute, reason kept</p>
+        </div>
+      </div>
+    </div>
+    <p class="note reveal">A tool without a gate-passing draft is left out, never guessed at. It stays visible as uncovered, with the reason, until there is enough traffic to try again. <a href={doc("building-a-twin")}>Building a twin →</a></p>
+  </section>
+
+  <section class="section container two">
+    <div class="copy reveal">
+      <h2 class="h2">Same seed,<br /><span class="soft">same answers.</span></h2>
+      <p>
+        Each run gets its own copy of the twin's state, so runs never interfere. IDs come from a seeded generator and
+        time from a per-run virtual clock. The same seed and the same calls always give the same responses.
+      </p>
+      <p class="fine">
+        When an agent makes a call the twin doesn't cover, it gets the tool's own error shape marked
+        <code>uncovered</code>, not a plausible guess. You can choose to send just those calls to the live tool instead.
+      </p>
+    </div>
+    <div class="tile runs reveal">
+      {
+        ["Run A", "Run B"].map((r) => (
+          <div class="screen run">
+            <p class="runHead">
+              <b>{r}</b> <span class="mono soft">seed 42</span>
+            </p>
+            <p class="mono line"><span class="soft">create_customer</span> → cus_seed42_0001</p>
+            <p class="mono line"><span class="soft">create_charge</span> → ch_seed42_0002</p>
+            <p class="mono line"><span class="soft">create_refund</span> → re_seed42_0003</p>
+            <p class="mono line"><span class="soft">list_disputes</span> → <span class="pill">uncovered</span></p>
+          </div>
+        ))
+      }
+      <p class="same"><span class="pill ok">identical</span></p>
+    </div>
+  </section>
+
+  <section class="section container two flip">
+    <div class="copy reveal">
+      <h2 class="h2">Live in production,<br /><span class="soft">twins everywhere else.</span></h2>
+      <p>
+        A profile ties an agent to an environment and its own routes. For each tool the route is live, twin or deny,
+        so the same agent can run on real tools in production and on twins in dev and CI at the same time.
+      </p>
+      <p class="fine">A route change applies to the agent's next call. No reconnect, no dropped session. <a href={doc("routing-to-a-twin")}>Routing to a twin →</a></p>
+    </div>
+    <div class="tile reveal">
+      <div class="screen table">
+        <div class="tr th"><span>Tool</span><span>dev</span><span>prod</span></div>
+        {
+          routes.map(([t, a, b]) => (
+            <div class="tr">
+              <span class="mono">{t}</span>
+              <span>
+                <span class:list={["pill", a === "twin" && "ok", a === "deny" && "bad"]}>{a}</span>
+              </span>
+              <span>
+                <span class:list={["pill", b === "deny" && "bad"]}>{b}</span>
+              </span>
+            </div>
+          ))
+        }
+        <p class="tfoot">On uncovered: <b>error</b> · or fall through to live</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container two">
+    <div class="copy reveal">
+      <h2 class="h2">Break things on purpose.</h2>
+      <p>
+        See how an agent copes when a tool misbehaves: add timeouts, slow responses, rate limits, server errors or
+        broken bodies to any route, at a rate you choose. A seed makes the faults repeatable.
+      </p>
+      <p class="fine">Faults only run on non-production profiles, after policy has run, and every faulted call is marked in Calls. <a href={doc("fault-injection")}>Fault injection →</a></p>
+    </div>
+    <div class="tile faults reveal">
+      <div class="screen fbox">
+        <p class="runHead"><b>ci</b> <span class="mono soft">fault_seed 7</span></p>
+        <div class="fl">{faults.map((f, i) => <span class:list={["pill", i === 3 && "bad"]}>{f}</span>)}</div>
+        <p class="mono line"><span class="soft">github.get_pull_request</span> → <span class="pill bad">502 · fault:server_error</span></p>
+        <p class="mono line"><span class="soft">agent</span> retried after 2 s → <span class="pill ok">200</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead strong="What teams use twins for." />
+    <div class="uses">
+      {
+        uses.map(([t, d]) => (
+          <article class="tile use reveal">
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead strong="Honest about what's covered." />
+    <div class="facts reveal">
+      <div><b>Fidelity is counted, not guessed.</b><p>Shown per tool as matched over total recorded calls, and "Not measured" when nothing exercised a tool.</p></div>
+      <div><b>Twins from a spec alone.</b><p>Without recorded traffic, a twin can be built from the tool's schema. It is marked spec-only until real calls can measure it.</p></div>
+      <div><b>One runtime, in Rust.</b><p>Twins are served by the gateway's own interpreter in milliseconds, with no model on the request path.</p></div>
+    </div>
+    <p class="more reveal">
+      <a href={doc("how-twins-work")}>How twins work</a>
+      <a href={doc("twins")}>The Twins screen</a>
+      <a href={doc("fidelity")}>Fidelity</a>
+      <a href={doc("twin-http-endpoint")}>Twin HTTP endpoint</a>
+    </p>
+  </section>
+
+  <Cta />
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(56px, 8vw, 96px);
+  }
+  .crumb {
+    margin: 0 0 20px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+  .crumb a:hover {
+    color: var(--text);
+  }
+  .crumb span {
+    margin: 0 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 76px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .lead {
+    max-width: 62ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: 18px;
+    text-wrap: pretty;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin-top: 56px;
+    padding: clamp(18px, 3vw, 32px);
+  }
+  .side {
+    padding: 18px 20px;
+  }
+  .sideHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-weight: 500;
+  }
+  .sideHead .pill {
+    margin-left: auto;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--tile);
+    font: 500 12px var(--mono);
+  }
+  .ic.dashed {
+    background: none;
+    outline: 1.4px dashed var(--text-3);
+    outline-offset: -1.4px;
+  }
+  .call {
+    margin: 0;
+    font-size: 14px;
+  }
+  .args {
+    margin: 4px 0 14px;
+    color: var(--text-2);
+    font-size: 12.5px;
+  }
+  .res {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .swap {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--text-2);
+  }
+
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .part {
+    padding: 20px;
+  }
+  .n {
+    color: var(--text-3);
+    font-size: 12px;
+  }
+  .part h3,
+  .step h3,
+  .use h3 {
+    margin: 10px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .part p,
+  .step p,
+  .use p {
+    margin: 6px 0 0;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    align-items: stretch;
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .flow {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1.15fr);
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+  }
+  .step.strong {
+    box-shadow:
+      0 0 0 1px var(--text-3),
+      0 0 0 6px color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+  .step .meta {
+    margin-top: auto !important;
+    padding-top: 14px;
+    color: var(--text-3) !important;
+    font-size: 12px !important;
+  }
+  .out {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .out p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    font-size: 13px !important;
+  }
+  .arrow {
+    position: relative;
+    align-self: center;
+    height: 1px;
+    margin: 0 4px;
+    background: var(--text-3);
+  }
+  .arrow::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -1px;
+    border: 3.5px solid transparent;
+    border-left: 5px solid var(--text-3);
+  }
+  .note,
+  .fine {
+    max-width: 70ch;
+    color: var(--text-3);
+    font-size: 14.5px;
+  }
+  .note {
+    margin: 20px 0 0;
+  }
+  .note a,
+  .fine a,
+  .more a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .note a:hover,
+  .fine a:hover,
+  .more a:hover {
+    text-decoration-color: currentColor;
+  }
+  code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--tile);
+    color: var(--text);
+    font: 0.86em var(--mono);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 6vw, 72px);
+    align-items: center;
+  }
+  .two.flip .copy {
+    order: 2;
+  }
+  .copy p {
+    margin: 20px 0 0;
+    color: var(--text-2);
+    font-size: 17px;
+    text-wrap: pretty;
+  }
+  .copy p.fine {
+    color: var(--text-3);
+    font-size: 14.5px;
+  }
+  .runs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .run,
+  .fbox {
+    padding: 16px 18px;
+  }
+  .runHead {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+  .runHead b {
+    font-weight: 500;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .same {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+  .runs {
+    padding-bottom: 44px;
+  }
+  .table {
+    padding: 8px 18px 14px;
+  }
+  .tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 80px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .tr.th {
+    border-top: 0;
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  .tfoot {
+    margin: 4px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .tfoot b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .faults,
+  .two .tile:not(.runs) {
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .fl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 12px;
+  }
+
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .use {
+    padding: 22px;
+  }
+  .use h3 {
+    margin: 0;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .facts > div {
+    padding: 24px 24px 0 0;
+  }
+  .facts > div + div {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+  .facts b {
+    font-weight: 500;
+  }
+  .facts p {
+    margin: 8px 0 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 32px 0 0;
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 1100px) {
+    .parts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .flow {
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+      row-gap: 16px;
+    }
+    .flow .arrow:nth-of-type(2) {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .split,
+    .two,
+    .uses,
+    .facts {
+      grid-template-columns: 1fr;
+    }
+    .two.flip .copy {
+      order: 0;
+    }
+    .swap {
+      justify-self: center;
+      transform: rotate(90deg);
+    }
+    .flow {
+      grid-template-columns: 1fr;
+    }
+    .flow .arrow {
+      display: none;
+    }
+    .parts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .facts > div,
+    .facts > div + div {
+      padding: 20px 0 0;
+      border-left: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .parts,
+    .runs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
