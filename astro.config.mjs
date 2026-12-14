@@ -30,6 +30,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   markdown: {
     rehypePlugins: [guideLinks],
+    // Mermaid blocks stay plain so the docs page can draw them as diagrams.
+    syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid"] },
     shikiConfig: { themes: { light: "github-light", dark: "github-dark-dimmed" }, wrap: false },
   },
 });

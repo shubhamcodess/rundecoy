@@ -73,7 +73,7 @@ sequenceDiagram
     D->>P: Exchange the code (client ID + secret, PKCE verifier) over HTTPS
     P->>D: ID token
     D->>D: Check issuer, audience, expiry, nonce, verified email, allowed domain
-    D->>B: Signed-in session; open the console
+    D->>B: Signed-in session, open the console
 ```
 
 - The flow's state, nonce and PKCE verifier are kept in a signed cookie that lasts ten minutes,
