@@ -66,18 +66,34 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     </div>
   </section>
 
-  <section class="section container">
-    <SectionHead strong="Not a model pretending to be your API." soft="A compiled, checked copy." lead="Each twin is a small, declarative program the gateway runs itself. No model is called when your agent uses it." />
-    <div class="parts">
-      {
-        parts.map(([t, d], i) => (
-          <article class="card part reveal">
-            <span class="n mono">{String(i + 1).padStart(2, "0")}</span>
-            <h3>{t}</h3>
-            <p>{d}</p>
-          </article>
-        ))
-      }
+  <section class="section container two">
+    <div class="copy reveal">
+      <h2 class="h2">A compiled copy,<br /><span class="soft">not a model pretending.</span></h2>
+      <p>Each twin is a small, declarative program the gateway runs itself. No model is called when your agent uses it.</p>
+      <dl class="terms">
+        {
+          parts.map(([t, d]) => (
+            <div>
+              <dt>{t}</dt>
+              <dd>{d}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="tile reveal">
+      <div class="screen doc">
+        <p class="docHead"><span class="ic dashed">S</span><b>stripe</b> <span class="soft">twin v3 · simplified</span></p>
+        <div class="dl"><span class="mono"><i>entity</i> Customer {"{"} id, email, balance {"}"}</span><span class="pill">schema</span></div>
+        <div class="dl"><span class="mono"><i>entity</i> Charge {"{"} id, customer, amount, status {"}"}</span></div>
+        <div class="dl"><span class="mono"><i>seed</i> customers 3 · charges 5</span><span class="pill">seed</span></div>
+        <div class="dl gap"><span class="mono"><i>tool</i> create_refund</span><span class="pill">transition</span></div>
+        <div class="dl in"><span class="mono"><i>needs</i> charge.status = paid</span></div>
+        <div class="dl in"><span class="mono"><i>writes</i> refund {"{"} charge, amount {"}"}</span></div>
+        <div class="dl in"><span class="mono"><i>errors</i> charge_not_found, already_refunded</span></div>
+        <div class="dl gap"><span class="mono"><i>coverage</i> 8 covered · 1 uncovered</span><span class="pill">coverage</span></div>
+        <div class="dl"><span class="mono"><i>fidelity</i> create_refund 212 / 212</span><span class="pill ok">fidelity</span></div>
+      </div>
     </div>
   </section>
 
@@ -85,28 +101,24 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     <SectionHead strong="How a twin is built." soft="Proposed by a model, decided by gates." lead="A model drafts the twin from the tool's definitions and its recorded calls. Deterministic checks decide what is published." />
     <div class="tile flow reveal">
       <div class="screen step">
-        <span class="n mono">01</span>
         <h3>Recorded calls</h3>
         <p>Up to 5,000 of the tool's real calls, with its approved definitions.</p>
         <p class="mono meta">1,284 calls · 9 tools</p>
       </div>
       <span class="arrow" aria-hidden="true"></span>
       <div class="screen step">
-        <span class="n mono">02</span>
         <h3>Model proposes</h3>
         <p>The AI worker drafts the schema, seed data and per-tool rules, with any model you configure.</p>
         <p class="mono meta">your model, e.g. local Ollama</p>
       </div>
       <span class="arrow" aria-hidden="true"></span>
       <div class="screen step strong">
-        <span class="n mono">03</span>
         <h3>Gates replay every call</h3>
         <p>Every recorded call is replayed against the draft. Its answer must match the real one, IDs and timestamps aside.</p>
         <p class="mono meta">1,281 / 1,284 matched</p>
       </div>
       <span class="arrow" aria-hidden="true"></span>
       <div class="screen step">
-        <span class="n mono">04</span>
         <h3>Published</h3>
         <div class="out">
           <p><span class="pill ok">covered</span> 8 tools, served by the gateway</p>
@@ -326,27 +338,17 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     color: var(--text-2);
   }
 
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .part {
-    padding: 20px;
-  }
   .n {
     color: var(--text-3);
     font-size: 12px;
   }
-  .part h3,
   .step h3,
   .use h3 {
-    margin: 10px 0 0;
+    margin: 0;
     font-size: 16px;
     font-weight: 500;
     letter-spacing: -0.01em;
   }
-  .part p,
   .step p,
   .use p {
     margin: 6px 0 0;
@@ -355,6 +357,70 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     line-height: 1.5;
   }
 
+  .terms {
+    margin: 28px 0 0;
+  }
+  .terms > div {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .terms dt {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .terms dd {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+  }
+  .two .tile.reveal:has(.doc) {
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .doc {
+    min-width: 0;
+    padding: 16px 18px 12px;
+  }
+  .docHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .docHead b {
+    font-weight: 500;
+  }
+  .dl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 30px;
+    font-size: 12.5px;
+  }
+  .dl .mono {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dl i {
+    margin-right: 6px;
+    color: var(--text-3);
+    font-style: normal;
+  }
+  .dl.in {
+    padding-left: 18px;
+  }
+  .dl.gap {
+    margin-top: 8px;
+  }
   .flow {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -575,9 +641,6 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
   }
 
   @media (max-width: 1100px) {
-    .parts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
     .flow {
       grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
       row-gap: 16px;
@@ -591,7 +654,7 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     .two,
     .uses,
     .facts {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .two.flip .copy {
       order: 0;
@@ -606,9 +669,6 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     .flow .arrow {
       display: none;
     }
-    .parts {
-      grid-template-columns: 1fr 1fr;
-    }
     .facts > div,
     .facts > div + div {
       padding: 20px 0 0;
@@ -616,7 +676,10 @@ const faults = ["timeout", "slow", "rate_limited", "server_error", "truncated", 
     }
   }
   @media (max-width: 520px) {
-    .parts,
+    .terms > div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
     .runs {
       grid-template-columns: 1fr;
     }

@@ -22,7 +22,12 @@ const links = [
         links.map((l) =>
           l.feature ? (
             <a href={l.href} class="feature">
-              <span class="twinMark" aria-hidden="true" />
+              <svg class="twinMark" viewBox="8 6 48 46" aria-hidden="true">
+                <g transform="matrix(0.883 0.51 -0.883 0.51 32 26)">
+                  <rect x="1" y="1" width="22" height="22" rx="4" fill="none" stroke="var(--text-3)" stroke-width="2.6" stroke-dasharray="3 3.4" />
+                </g>
+                <g transform="matrix(0.883 0.51 -0.883 0.51 32 9)"><rect width="24" height="24" rx="4.5" fill="currentColor" /></g>
+              </svg>
               {l.label}
             </a>
           ) : (
@@ -121,27 +126,9 @@ const links = [
     color: var(--text);
   }
   .twinMark {
-    position: relative;
+    flex: none;
     width: 15px;
-    height: 14px;
-  }
-  .twinMark::before,
-  .twinMark::after {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-  }
-  .twinMark::before {
-    left: 0;
-    top: 0;
-    background: var(--text);
-  }
-  .twinMark::after {
-    right: 0;
-    bottom: 0;
-    border: 1px dashed var(--text-3);
+    height: 15px;
   }
   .actions {
     display: flex;
