@@ -13,12 +13,13 @@ A self-hosted gateway between your AI agents and every tool they use. It records
 each call, and lets you test agents on verified twins of your tools before they touch production.
 
 [![Private beta](https://img.shields.io/badge/status-private%20beta-161615?style=for-the-badge)](https://cal.com/shubham-prakash-0x6uz1)
-[![Join the beta](https://img.shields.io/badge/join%20the%20beta-%E2%86%92-efefeb?style=for-the-badge&labelColor=161615)](https://cal.com/shubham-prakash-0x6uz1)
-[![Docs](https://img.shields.io/badge/docs-read-efefeb?style=for-the-badge&labelColor=161615)](guide/index.md)
+[![Join the beta](https://img.shields.io/badge/join%20the%20beta-%E2%86%92-efefeb?style=for-the-badge&labelColor=161615)](https://shubhamcodess.github.io/rundecoy/beta)
+[![Website](https://img.shields.io/badge/website-visit-efefeb?style=for-the-badge&labelColor=161615)](https://shubhamcodess.github.io/rundecoy/)
+[![Docs](https://img.shields.io/badge/docs-read-efefeb?style=for-the-badge&labelColor=161615)](https://shubhamcodess.github.io/rundecoy/docs/install/)
 [![Install](https://img.shields.io/badge/install-one%20command-efefeb?style=for-the-badge&labelColor=161615)](src/docs/install.md)
 [![Docker images](https://img.shields.io/badge/docker-v0.1.0%20%C2%B7%20latest-1D63ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=161615)](src/docs/docker-images.md)
 
-[Install](src/docs/install.md) · [Docs](guide/index.md) · [Book a demo](https://cal.com/shubham-prakash-0x6uz1) · [Security](#security-and-privacy) · [Releases](https://github.com/shubhamcodess/rundecoy/releases)
+[Website](https://shubhamcodess.github.io/rundecoy/) · [Install](https://shubhamcodess.github.io/rundecoy/docs/install/) · [Docs](https://shubhamcodess.github.io/rundecoy/docs/install/) · [Join the beta](https://shubhamcodess.github.io/rundecoy/beta/) · [Book a demo](https://cal.com/shubham-prakash-0x6uz1) · [Security](#security-and-privacy) · [Releases](https://github.com/shubhamcodess/rundecoy/releases)
 
 <br>
 
@@ -124,7 +125,7 @@ We are onboarding a few solution teams at a time.
 | **Status** | Beta: features and APIs may change between releases. Upgrades keep your keys and data; take a backup first. |
 | **Support** | Shared channel with the team during the beta; replies within one business day. |
 
-**[Book a 30-minute call →](https://cal.com/shubham-prakash-0x6uz1)**
+**[Request beta access →](https://shubhamcodess.github.io/rundecoy/beta/)** · [Book a 30-minute call](https://cal.com/shubham-prakash-0x6uz1)
 
 ## Security and privacy
 
