@@ -27,6 +27,11 @@
   --primary-hover: #2c2c2a;
   --shadow: none;
   --input-bg: #fcfcfb;
+  --mark-ink: #1b1b1a;
+  --mark-fg: #f5f5f3;
+  --mark-left: #3d3d3a;
+  --mark-right: #6c6c66;
+  --mark-dash: #8f8f8a;
   color-scheme: light;
 
   --font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -60,6 +65,11 @@
   --primary-hover: #ffffff;
   --shadow: none;
   --input-bg: #19191b;
+  --mark-ink: #efefeb;
+  --mark-fg: #141415;
+  --mark-left: #8e8e89;
+  --mark-right: #c3c3be;
+  --mark-dash: #74747a;
   color-scheme: dark;
 }
 
