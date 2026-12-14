@@ -34,9 +34,24 @@ const cols = [
   </div>
   <div class="container legal">
     <span>© {new Date().getFullYear()} {brand.name}</span>
-    <span>Built to run on your own infrastructure.</span>
+    <span class="right">
+      <span>Built to run on your own infrastructure.</span>
+      <button type="button" class="top" data-top aria-label="Back to top">
+        Back to top
+        <span class="tile" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 12.5v-8M4.5 8 8 4.5 11.5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </span>
+      </button>
+    </span>
   </div>
 </footer>
+
+<script>
+  document.querySelector("[data-top]")?.addEventListener("click", () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  });
+</script>
 
 <style>
   /* Always dark, continuing the closing band. */
@@ -46,6 +61,7 @@ const cols = [
     --text-3: rgb(239 239 235 / 40%);
     --accent: rgb(239 239 235 / 62%);
     --line: rgb(240 240 236 / 8%);
+    --line-strong: rgb(240 240 236 / 14%);
     --mark-ink: #efefeb;
     --mark-fg: #161615;
     --mark-left: #8e8e89;
@@ -95,6 +111,53 @@ const cols = [
     border-top: 1px solid var(--line);
     color: var(--text-3);
     font-size: 13px;
+  }
+  .legal {
+    align-items: center;
+  }
+  .right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .top {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 4px 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+      color 250ms var(--ease),
+      box-shadow 250ms var(--ease);
+  }
+  .top:hover {
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text-3);
+  }
+  .top .tile {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgb(240 240 236 / 8%);
+  }
+  .top:hover .tile svg {
+    animation: lift 700ms var(--ease);
+  }
+  @keyframes lift {
+    40% {
+      transform: translateY(-3px);
+    }
   }
   @media (max-width: 760px) {
     .grid {

@@ -84,12 +84,20 @@ html {
 }
 body {
   margin: 0;
+  /* Short pages still end with the footer at the bottom, never page colour below it. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font: 400 16px/1.6 var(--font);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   transition: background 400ms var(--ease), color 400ms var(--ease);
+}
+main {
+  flex: 1;
 }
 a {
   color: inherit;
