@@ -11,7 +11,7 @@ export const brand = {
   version: "v0.1.0",
   images: "ghcr.io/shubhamcodess/decoy",
   imageVersions: "https://github.com/users/shubhamcodess/packages/container/package/decoy%2Fcore",
-  cal: "https://cal.com/shubham-prakash-0x6uz1", // booking link; empty hides it
+  cal: "https://cal.com/meetshubhamprakash", // booking link; empty hides it
   formspree: "https://formspree.io/f/xjyrrbyw", // demo form endpoint (used when leads is empty)
   leads: "", // the leads worker URL (leads/worker.js); takes precedence over formspree
 } as const;
